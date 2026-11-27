@@ -3,356 +3,342 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>蛋白盒子-南崁店 選休系統</title>
+<title>蛋白盒子-南崁店 班表</title>
 <style>
   :root{
     --brand:#2E7D4F; --brand-soft:#E6F2EA; --ink:#1F2A24; --mute:#7A867F;
-    --line:#E3E8E5; --bg:#F6F8F7; --warn:#C0392B; --warn-soft:#FBEAE8; --gold:#E8A33D;
+    --line:#E3E8E5; --bg:#F6F8F7; --warn:#C0392B; --warn-soft:#FBEAE8;
+    --sat:#EAD1DC; --sun:#D9D2E9; --hd:#FFF2CC;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink)}
-  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
-  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-  h1{font-size:19px;margin:0}
-  .who{font-size:13px;color:var(--mute);text-align:right}
-  .who b{color:var(--ink);font-size:15px}
-  .card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:12px}
-  .status{display:flex;align-items:center;gap:10px;font-size:14px}
-  .dot{width:10px;height:10px;border-radius:50%;flex:none}
-  .quota{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:14px}
-  .quota .big{font-size:24px;font-weight:700;color:var(--brand)}
-  .bar{height:8px;background:var(--brand-soft);border-radius:4px;margin-top:6px;overflow:hidden}
-  .bar i{display:block;height:100%;background:var(--brand);transition:width .3s}
-  .month{font-weight:700;font-size:17px;margin-bottom:8px;text-align:center}
-  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-  .wd{text-align:center;font-size:12px;color:var(--mute);padding:2px 0}
-  .day{min-height:58px;border-radius:10px;background:#fff;border:1.5px solid var(--line);padding:4px 2px;text-align:center;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:transform .08s}
-  .day:active{transform:scale(.95)}
-  .day .n{font-size:15px;font-weight:600}
-  .day .r{font-size:10.5px;color:var(--brand);white-space:nowrap;letter-spacing:-.3px}
-  .day .r .z{color:var(--warn)}
-  .day.empty{visibility:hidden}
-  .day.off{background:#F0F2F1;color:#B7BFBA;border-color:transparent;cursor:default}
-  .day.off .r{color:#B7BFBA}
-  .day.full{background:var(--warn-soft);border-color:transparent}
-  .day.full .r{color:var(--warn)}
-  .day.mine{background:var(--brand);border-color:var(--brand);color:#fff}
-  .day.mine .r{color:#fff;font-weight:600}
-  .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute);margin-top:10px;justify-content:center}
-  .legend span{display:flex;align-items:center;gap:4px}
-  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
-  .mylist{font-size:14px;line-height:1.9}
-  .mylist .row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line)}
-  .muted{color:var(--mute);font-size:13px}
-  .day.pend{background:#FFF4DE;border-color:var(--gold)}
-  .day.pend .r{color:#B07415;font-weight:600}
-  .b-req{background:#FFF4DE;color:#8A5A0B;border:1.5px dashed var(--gold)}
-  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;margin-left:6px;vertical-align:1px}
-  .tag.ok{background:var(--brand-soft);color:var(--brand)}
-  .tag.wait{background:#FFF4DE;color:#B07415}
-  .tag.no{background:var(--warn-soft);color:var(--warn)}
-  textarea{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px;margin-top:12px;resize:vertical}
-  textarea:focus{outline:none;border-color:var(--gold)}
-  .whybox{margin-top:10px;background:#F4F6F5;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.6;color:#4C5A52}
-  .howto{margin-top:12px;background:#FFF8EC;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7;color:#6B5A3A}
-  h1{line-height:1.3}
+  .wrap{max-width:900px;margin:0 auto;padding:16px 14px 30px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  h1{font-size:19px;margin:0;line-height:1.3}
+  .who{font-size:13px;color:var(--mute);text-align:right}.who b{color:var(--ink);font-size:15px}
   .pages{display:flex;gap:8px;margin-bottom:12px}
   .pages a{flex:1;text-align:center;padding:9px;border-radius:12px;background:#fff;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;border:1.5px solid var(--line)}
   .pages a.on{background:var(--brand);border-color:var(--brand);color:#fff}
-  /* bottom sheet */
-  .mask{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:10}
-  .mask.show{display:flex}
-  .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .2s}
-  @keyframes up{from{transform:translateY(40px);opacity:.5}}
-  .sheet h3{margin:0 0 4px;font-size:18px}
-  .btns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
-  button{font:inherit;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:600;cursor:pointer}
-  .b-main{background:var(--brand);color:#fff}
-  .b-cancel{background:var(--warn-soft);color:var(--warn)}
-  .b-ghost{background:#EEF1EF;color:var(--ink)}
-  button:disabled{opacity:.45}
-  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-  .slot{background:#F4F6F5;border-radius:10px;padding:8px;text-align:center;font-size:13px;color:var(--mute)}
-  .slot b{display:block;font-size:13px;color:var(--ink);margin-bottom:2px}
-  .slot.me{background:var(--brand-soft);color:var(--brand)}
-  .slot.z{color:var(--warn)}
-  .offlist{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.7}
-  /* toast & loading */
+  .badge{background:var(--warn);color:#fff;font-size:10.5px;padding:1px 6px;border-radius:10px;margin-left:5px;vertical-align:1px}
+  .tabs{display:flex;gap:6px;margin-bottom:9px}
+  .tabs button{flex:1;padding:8px;border-radius:10px;background:#EAEDEB;font-size:14px;color:var(--mute);border:none;font:inherit;font-weight:600;cursor:pointer}
+  .tabs button.on{background:var(--ink);color:#fff}
+  .bar2{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;gap:8px}
+  .mode{display:flex;background:#EAEDEB;border-radius:10px;padding:3px;font-size:13px;flex:none}
+  .mode button{padding:6px 12px;border-radius:8px;color:var(--mute);border:none;background:none;font:inherit;cursor:pointer}
+  .mode button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .nav{display:flex;align-items:center;gap:2px;font-weight:700;font-size:15px}
+  .nav button{border:none;background:none;font-size:22px;color:var(--mute);padding:0 8px;cursor:pointer;line-height:1}
+  .nav button:disabled{opacity:.25}
+  .card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:12px}
+  .muted{color:var(--mute);font-size:13px}
+  .hint{font-size:12px;color:var(--brand);background:var(--brand-soft);border-radius:8px;padding:5px 9px;margin-bottom:8px}
+
+  /* ---- 班表（原格式） ---- */
+  .sheetwrap{overflow:auto;max-height:calc(100vh - 230px);min-height:300px;border:1px solid #9AA39E;border-radius:8px;background:#fff;-webkit-overflow-scrolling:touch}
+  table.sheet{border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap}
+  .sheet th,.sheet td{border-right:1px solid #C3C9C5;border-bottom:1px solid #C3C9C5;padding:4px 6px;text-align:center;line-height:1.3}
+  .sheet thead th{position:sticky;top:0;z-index:2;background:var(--hd);font-size:12.5px}
+  .sheet thead th small{font-weight:400;font-size:10.5px}
+  .sheet .dc{position:sticky;left:0;z-index:1;font-weight:700;min-width:62px;box-shadow:2px 0 4px rgba(0,0,0,.10)}
+  .sheet thead .dc{z-index:3}
+  .sheet td{min-width:96px;height:36px}
+  .sheet td.dc,.sheet td.wc{min-width:0}
+  .sheet .mecol{box-shadow:inset 2px 0 0 var(--brand),inset -2px 0 0 var(--brand);font-weight:700}
+  .sheet tr.today .dc{color:#fff;background:var(--brand)!important}
+  .sheet.solo{width:100%;font-size:14px}.sheet.solo td{height:38px}
+  .sheet.solo .wc{position:sticky;left:62px;z-index:1;min-width:38px}
+  .sheet.solo thead .wc{z-index:3}
+
+  /* ---- 日 ---- */
+  .tl .ticks{position:relative;height:16px;margin-left:68px;margin-bottom:4px}
+  .tl .ticks span{position:absolute;transform:translateX(-50%);font-size:10px;color:#999}
+  .tr{display:flex;align-items:center;height:44px}
+  .tr.me{background:var(--brand-soft);border-radius:10px}
+  .nm{width:68px;font-size:13px;font-weight:700;padding-left:6px;flex:none}
+  .tag{background:var(--brand);color:#fff;font-size:10px;padding:0 5px;border-radius:5px;margin-left:3px;font-weight:700}
+  .track{position:relative;flex:1;height:26px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/11 - 1px),#EEF0EF calc(100%/11 - 1px),#EEF0EF calc(100%/11))}
+  .bar{position:absolute;height:26px;border-radius:7px;color:#fff;font-size:11px;line-height:26px;padding-left:5px;white-space:nowrap;overflow:hidden}
+  .heat{margin-top:10px;display:flex;align-items:center}.heat small{width:68px;font-size:11px;color:#888;padding-left:6px;flex:none}
+  .hb{flex:1;display:flex;height:14px;border-radius:4px;overflow:hidden}.hb i{flex:1;background:#D9532B}
+  .off{margin-top:12px;font-size:13px;color:var(--mute);background:#F4F6F5;padding:8px 10px;border-radius:10px}
+
+  /* ---- 週 ---- */
+  table.wk{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+  .wk th{font-size:12px}.wk th small{color:#999;font-weight:400}
+  .wk th.today{color:var(--brand)}
+  .wk .rn{font-size:12px;text-align:left;width:62px;line-height:1.25}
+  .wk tr.merow .rn{background:var(--brand-soft);border-radius:6px;padding-left:4px}
+  .cell{border-radius:8px;text-align:center;min-height:52px;display:flex;flex-direction:column;justify-content:center;gap:3px;font-weight:700;line-height:1.12;font-size:11px}
+  .cell.rest{background:var(--warn-soft);color:var(--warn)}.cell.none{background:#F4F6F5;color:#C9CFCB}
+  .cell.hol{background:#FDF0E1;color:#E08A00;font-weight:600}
+  .cell.mine{outline:2px solid var(--ink);outline-offset:-2px}
+  /* ---- 月（只看自己） ---- */
+  .msum{display:flex;gap:8px;margin-bottom:10px}
+  .msum div{flex:1;background:var(--brand-soft);border-radius:12px;padding:8px 10px}
+  .msum b{display:block;font-size:20px;color:var(--brand)}.msum small{font-size:11px;color:var(--mute)}
+  .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .mwd{text-align:center;font-size:12px;color:var(--mute);padding:2px 0 4px;font-weight:600}
+  .mwd.sun{color:#6B4FB0}
+  .md{min-height:78px;border-radius:10px;background:#F4F6F5;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;color:#B7BFBA}
+  .md .n{font-size:14px;font-weight:700;align-self:flex-start;padding-left:4px}
+  .md.work{background:var(--brand);color:#fff}
+  .md.rest{background:var(--warn-soft);color:var(--warn)}
+  .md.hol{background:#EFEFEF;color:#A8A8A8}
+  .md.today{outline:2.5px solid var(--ink);outline-offset:-2.5px}
+  .md .s{font-size:11.5px;font-weight:700;line-height:1.15;text-align:center}
+  .md .s i{display:block;font-style:normal;font-weight:400;font-size:10px;opacity:.9}
+  .md .s+.s{border-top:1px solid rgba(255,255,255,.4);padding-top:2px;margin-top:1px}
+  .md .lb{font-size:12px;font-weight:700;margin-top:auto;margin-bottom:auto}
+  .md.blank{visibility:hidden}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);margin-top:10px;justify-content:center}
+  .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+
   .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%;text-align:center;display:none}
   .toast.err{background:var(--warn)}
   .loading{position:fixed;inset:0;background:rgba(255,255,255,.7);display:none;align-items:center;justify-content:center;z-index:20;flex-direction:column;gap:10px;font-size:14px;color:var(--mute)}
   .loading.show{display:flex}
-  .spin{width:34px;height:34px;border:4px solid var(--brand-soft);border-top-color:var(--brand);border-radius:50%;animation:sp 0.8s linear infinite}
+  .spin{width:34px;height:34px;border:4px solid var(--brand-soft);border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
   .full-msg{text-align:center;padding:60px 20px;color:var(--mute);line-height:1.8}
-  .full-msg button{margin-top:16px;padding:12px 28px}
+  .full-msg button{margin-top:16px;padding:12px 28px;border:none;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:600}
 </style>
 </head>
 <body>
-<div class="wrap" id="app">
-  <div class="full-msg">載入中…</div>
-</div>
-
-<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+<div class="wrap" id="app"><div class="full-msg">載入中…</div></div>
 <div class="toast" id="toast"></div>
-<div class="loading" id="loading"><div class="spin"></div><div id="loadingText">送出中…</div></div>
+<div class="loading" id="loading"><div class="spin"></div><div>載入中…</div></div>
 
 <script>
-/* ===== 設定：貼上 GAS 部署後的 /exec 網址 ===== */
+/* ===== 設定：和 index.html 同一個 GAS /exec 網址 ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyE70slT--1TbosBT0znvA6Cn2hYrfjIVNK_CeGkZZBvpz3cHLtswKGOgZZwGOWvTi3YQ/exec';
-const POLL_MS = 15000;
-const REQ = '排休協調';
-const WHY = { ft: '正職已休', am: '早班滿', pm: '晚班滿', both: '早晚滿' };
-const WHY_LONG = { am: '早班', pm: '晚班', both: '早班與晚班' };   // 名額已滿時的申請功能名稱，想換字改這裡
 
-/* ===== 取得專屬連結碼（網址 ?k= 優先，沒有就用上次存的） ===== */
+/* 每位同仁的代表色（日／週檢視用）；新同仁自動用備用色 */
+const COLORS = { '陳芮葶':'#2F6BD8','黃雅惠':'#7A4FD0','翁筱柔':'#1E9E8B','劉靜':'#E0892B','蔡淑君':'#D2455B',
+  '呂亞蒨':'#C2408F','沈惠珊':'#4C9A2A','鄭允':'#8C6D3F','楊淑芬':'#3A9BC4','洪坤儀':'#E05A2B' };
+const SPARE = ['#5B6770','#B8860B','#2E8B57','#8B008B','#4682B4','#A0522D'];
+const HDR_BG = { '正職':'#CFE2F3' };   // 原班表的標題底色；其他職稱用綠色
+const T0 = 9, T1 = 20;                  // 日檢視時間軸 09:00–20:00
+
 let K = new URLSearchParams(location.search).get('k') || '';
 try { if (K) localStorage.setItem('leave_k', K); else K = localStorage.getItem('leave_k') || ''; } catch (e) {}
 
-let S = null, busy = false, clockOffset = 0, pollTimer = null;
 const $ = id => document.getElementById(id);
 const WD = ['日','一','二','三','四','五','六'];
-const fmt = n => (Math.round(n * 10) / 10).toString();
+let D = null, cur = '', firstRender = true;
+let view = pref('sch_view', 'sheet'), mode = pref('sch_mode', 'all');
+function pref(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
 async function api(payload, timeoutMs = 25000) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const r = await fetch(API_URL, {
-      method: 'POST', body: JSON.stringify(payload),
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctrl.signal
-    });
+    const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctrl.signal });
     return await r.json();
   } finally { clearTimeout(t); }
 }
+function toast(msg, err) { const el = $('toast'); el.textContent = msg; el.className = 'toast' + (err ? ' err' : ''); el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 2800); }
+function loading(on) { $('loading').classList.toggle('show', on); }
+function fatal(msg, retry) { $('app').innerHTML = `<div class="full-msg">${msg}${retry ? '<br><button onclick="load()">重新載入</button>' : ''}</div>`; }
 
-function toast(msg, isErr) {
-  const el = $('toast'); el.textContent = msg; el.className = 'toast' + (isErr ? ' err' : '');
-  el.style.display = 'block'; clearTimeout(el._t);
-  el._t = setTimeout(() => el.style.display = 'none', isErr ? 4000 : 2500);
-}
-function loading(on, text) { $('loading').classList.toggle('show', on); if (text) $('loadingText').textContent = text; }
-
-function fatal(msg, retry) {
-  $('app').innerHTML = `<div class="full-msg">${msg}${retry ? '<br><button class="b-main" onclick="refresh(true)">重新載入</button>' : ''}</div>`;
-}
-
-async function refresh(first) {
+async function load(month, keepDate) {
   if (!K) return fatal('請使用管理員傳給你的<b>專屬連結</b>開啟 🙏');
-  if (first) loading(true, '載入中…');
+  loading(true);
   for (let i = 0; i < 2; i++) {
     try {
-      const res = await api({ action: 'state', k: K });
+      const res = await api({ action: 'schedule', k: K, month: month || '' });
       loading(false);
       if (!res.ok) {
         if (res.code === 'NO_USER') { try { localStorage.removeItem('leave_k'); } catch (e) {} }
         return fatal(res.msg, res.code !== 'NO_USER');
       }
-      setState(res.state);
-      return;
+      D = prep(res);
+      if (!keepDate || keepDate.slice(0, 7) !== D.month) {
+        cur = D.rows.some(r => r.date === D.today) ? D.today : (D.rows.find(r => r.work) || D.rows[0] || {}).date || '';
+      } else cur = keepDate;
+      return render();
     } catch (e) { if (i === 0) await new Promise(r => setTimeout(r, 1500)); }
   }
   loading(false);
-  if (!S) fatal('連線中斷了，請確認網路後再試一次', true);
+  if (!D) fatal('連線中斷了，請確認網路後再試一次', true); else toast('連線中斷，請再試一次', true);
 }
 
-function setState(st) {
-  S = st; clockOffset = st.now - Date.now(); render();
+/* ---- 資料整理 ---- */
+function segs(t) {
+  const out = [], re = /(\d{1,2}):(\d{2})\s*[-–~～]\s*(\d{1,2}):(\d{2})/g; let m;
+  while ((m = re.exec(t)) !== null) out.push([+m[1] + m[2] / 60, +m[3] + m[4] / 60]);
+  return out;
 }
+function prep(res) {
+  let k = 0;
+  res.people.forEach(p => p.color = COLORS[p.name] || SPARE[k++ % SPARE.length]);
+  res.rows.forEach(r => {
+    const [y, m, d] = r.date.split('-').map(Number);
+    r.wd = new Date(y, m - 1, d).getDay(); r.m = m; r.d = d;
+    r.cells.forEach(c => c.s = segs(c.t));
+    r.allHol = r.cells.length && r.cells.every(c => c.t === '公休');
+    r.work = r.cells.some(c => c.s.length);
+  });
+  const mc = res.me.col;
+  res.order = mc >= 0 ? [mc].concat(res.people.map((_, i) => i).filter(i => i !== mc)) : res.people.map((_, i) => i);
+  return res;
+}
+const hm = x => `${String(Math.floor(x)).padStart(2, '0')}:${String(Math.round(x % 1 * 60)).padStart(2, '0')}`;
+const ov = (a, b) => a.some(x => b.some(y => x[0] < y[1] && y[0] < x[1]));
+const rowBg = r => (r.wd === 6 || r.allHol) ? 'var(--sat)' : r.wd === 0 ? 'var(--sun)' : '#fff';
+const md = r => `${r.m}/${String(r.d).padStart(2, '0')}`;
+function cellTxt(c, solo) {
+  if (!c.t) return '';
+  const color = c.c || (c.t === '公休' ? '#FF9900' : c.t === '排休' ? '#E00000' : '');
+  const txt = solo ? c.t.replace(/\s*\/\s*/g, ' / ') : c.t.replace(/\s*\/\s*/g, '<br>');
+  return color ? `<span style="color:${color}">${txt}</span>` : txt;
+}
+function addDays(ds, n) { const [y, m, d] = ds.split('-').map(Number); const x = new Date(y, m - 1, d + n);
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }
 
-function nowServer() { return Date.now() + clockOffset; }
-function liveStatus() {
-  const n = nowServer();
-  if (!S.open || n < S.open) return 'before';
-  if (S.deadline && n > S.deadline) return 'closed';
-  return 'open';
-}
-function dt(ms) {
-  const d = new Date(ms);
-  return `${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-}
-function countdown(ms) {
-  let s = Math.max(0, Math.floor(ms / 1000));
-  const d = Math.floor(s / 86400); s %= 86400;
-  const h = Math.floor(s / 3600); s %= 3600;
-  const m = Math.floor(s / 60); s %= 60;
-  return (d ? d + ' 天 ' : '') + `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-}
-
-function statusHtml() {
-  const st = liveStatus();
-  if (!S.month) return `<div class="dot" style="background:var(--mute)"></div>管理員尚未設定選休月份`;
-  if (st === 'before') return S.open
-    ? `<div class="dot" style="background:var(--gold)"></div><div>尚未開放｜<b>${dt(S.open)}</b> 開始<br><span class="muted">倒數 <span id="cd">${countdown(S.open - nowServer())}</span></span></div>`
-    : `<div class="dot" style="background:var(--gold)"></div>尚未開放，開放時間另行通知`;
-  if (st === 'closed') return `<div class="dot" style="background:var(--mute)"></div>選休已截止，有問題請聯絡管理員`;
-  return `<div class="dot" style="background:var(--brand)"></div><div><b>開放選休中</b>${S.deadline ? `<br><span class="muted">截止：${dt(S.deadline)}</span>` : ''}</div>`;
-}
-
+/* ---- 畫面 ---- */
 function render() {
-  const me = S.me, pct = me.quota ? Math.min(100, me.used / me.quota * 100) : 0;
-  const map = {}; S.dates.forEach(d => map[d.date] = d);
-
-  let cal = '';
-  if (S.month) {
-    const [y, m] = S.month.split('-').map(Number);
-    const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
-    cal += WD.map(w => `<div class="wd">${w}</div>`).join('');
-    for (let i = 0; i < first; i++) cal += `<div class="day empty"></div>`;
-    for (let d = 1; d <= days; d++) {
-      const ds = `${S.month}-${String(d).padStart(2, '0')}`, o = map[ds];
-      let cls = 'day', label = '';
-      const sl = o ? me.allowed.map(sf => ({ sf, ...o.slots[sf] })) : [];
-      // 名額設 0 或沒有列在日期清單的日子，一律顯示「已滿」（不透露是設定關閉）
-      if (o && o.closed) { cls += ' off'; label = '公休'; }
-      else if (o && (o.mine.length || o.approved.length)) {
-        const all = o.mine.concat(o.approved);
-        cls += ' mine'; label = all.length > 1 ? '休早晚' : all[0] === '整天' ? '休整天' : '休' + all[0][0];
-      }
-      else if (o && o.pending.length) { cls += ' pend'; label = '審核中'; }
-      else if (!o || sl.every(x => x.left <= 0)) { cls += ' full'; label = (me.role === '正職' && o && WHY[o.slots['整天'].why]) || '已滿'; }
-      else if (me.role === '正職') label = '可休';
-      else if (sl.length === 1) label = `剩 ${sl[0].left}`;
-      else label = sl.map(x => x.left <= 0 ? `<span class="z">${x.sf[0]}滿</span>` : `${x.sf[0]}${x.left}`).join(' ');
-      cal += `<div class="${cls}" onclick="openDay('${ds}')"><span class="n">${d}</span><span class="r">${label}</span></div>`;
-    }
+  const me = D.me, solo = mode === 'me';
+  const mi = D.months.indexOf(D.month);
+  let nav = '';
+  if (view === 'sheet' || view === 'month') nav = `<button onclick="goMonth(-1)" ${mi <= 0 ? 'disabled' : ''}>‹</button>${+D.month.slice(5)} 月<button onclick="goMonth(1)" ${mi >= D.months.length - 1 ? 'disabled' : ''}>›</button>`;
+  else {
+    const r = D.rows.find(x => x.date === cur);
+    const label = view === 'day' ? (r ? `${r.m}/${r.d}（${WD[r.wd]}）` : '') : weekLabel();
+    nav = `<button onclick="step(-1)">‹</button>${label}<button onclick="step(1)">›</button>`;
   }
+  let body = '';
+  if ((solo || view === 'month') && me.col < 0) body = `<div class="card full-msg">班表上找不到「${me.name}」<br>請跟店長確認班表上的名字是否一致</div>`;
+  else body = view === 'sheet' ? sheetView(solo) : view === 'day' ? dayView(solo) : view === 'week' ? weekView(solo) : monthView();
 
-  const items = S.dates.filter(d => d.mine.length).map(d => ({ date: d.date, shift: d.mine.join('、'), tag: '' }))
-    .concat((S.requests || []).map(r => ({ date: r.date, shift: r.shift, note: r.status === '不核准' ? r.note : '',
-      tag: r.status === '核准' ? `<span class="tag ok">${REQ}・已核准</span>` : r.status === '待審核' ? '<span class="tag wait">審核中</span>' : '<span class="tag no">未核准</span>' })))
-    .sort((a, b) => a.date < b.date ? -1 : 1);
   $('app').innerHTML = `
-    <header>
-      <h1>蛋白盒子-南崁店<br>選休系統</h1>
-      <div class="who"><b>${me.name}</b><br>${me.role}</div>
-    </header>
-    <div class="pages"><a href="schedule.html?k=${encodeURIComponent(K)}">📅 班表</a><a class="on">🏖 選休</a></div>
-    <div class="card">
-      <div class="status" id="status">${statusHtml()}</div>
-      <div class="quota"><span>本月已休</span><span><span class="big">${fmt(me.used)}</span> / ${fmt(me.quota)} 天</span></div>
-      <div class="bar"><i style="width:${pct}%"></i></div>
-    </div>
-    <div class="card">
-      <div class="month">${S.month ? S.month.replace('-', ' 年 ') + ' 月' : ''}</div>
-      <div class="grid">${cal}</div>
-      <div class="legend">
-        <span><i style="background:#fff;border:1.5px solid var(--line)"></i>可選休</span>
-        <span><i style="background:var(--brand)"></i>已排休</span>
-        <span><i style="background:var(--warn-soft)"></i>已額滿</span>
-        <span><i style="background:#F0F2F1"></i>公休</span>
-        ${S.dates.some(d => d.pending.length) ? '<span><i style="background:#FFF4DE;border:1.5px solid var(--gold)"></i>審核中</span>' : ''}
-      </div>
-    </div>
-    <div class="card">
-      <div style="font-weight:700;margin-bottom:6px">已排休</div>
-      <div class="mylist">${items.length ? items.map(it =>
-        `<div class="row"><span>${md(it.date)}</span><span>${it.shift}${it.tag}</span></div>${it.note ? `<div class="muted" style="text-align:right;margin-top:-4px">店長：${it.note}</div>` : ''}`
-      ).join('') : '<span class="muted">還沒排休，點月曆上的日期開始選</span>'}</div>
-      <div class="howto">${S.allowCancel
-        ? `💡 <b>想更改？</b>點月曆上<b style="color:var(--brand)">綠色</b>的日期 → 按「取消」，再重新選其他日期。<br>📝 <b>有特殊排休需求？</b>點該日期 →「提出${REQ}」，由店長審核。${S.deadline ? `<br>⚠️ ${dt(S.deadline)} 截止後無法自行取消，請聯絡店長。` : ''}`
-        : `💡 如需取消或更改，請聯絡店長。<br>📝 <b>有特殊排休需求？</b>點該日期 →「提出${REQ}」，由店長審核。`}</div>
-    </div>
-    <div class="muted" style="text-align:center">畫面每 15 秒自動更新・點日期查看詳情</div>`;
+    <header><h1>蛋白盒子-南崁店<br>班表</h1><div class="who"><b>${me.name}</b><br>${me.role}</div></header>
+    <div class="pages"><a class="on">📅 班表</a><a href="leave.html?k=${encodeURIComponent(K)}">🏖 選休${D.leave && D.leave.open ? '<span class="badge">開放中</span>' : ''}</a></div>
+    <div class="tabs">${[['sheet','班表'],['day','日'],['week','週'],['month','月']].map(([v, t]) => `<button class="${view === v ? 'on' : ''}" onclick="setView('${v}')">${t}</button>`).join('')}</div>
+    <div class="bar2">${view === 'month' ? '<div class="muted">🙋 只顯示自己的班・點日期看當天</div>' : `<div class="mode">${[['all','全部'],['me','只看自己']].map(([v, t]) => `<button class="${mode === v ? 'on' : ''}" onclick="setMode('${v}')">${t}</button>`).join('')}</div>`}<div class="nav">${nav}</div></div>
+    ${body}`;
+
+  // 班表第一次打開時，自動捲到今天
+  if (view === 'sheet' && firstRender) {
+    const t = document.querySelector('tr.today'), w = document.querySelector('.sheetwrap');
+    if (t && w) w.scrollTop = Math.max(0, t.offsetTop - 80);
+  }
+  firstRender = false;
 }
 
-function md(ds) { const [y, m, d] = ds.split('-').map(Number); return `${m}/${d}（${WD[new Date(y, m - 1, d).getDay()]}）`; }
+function sheetView(solo) {
+  const me = D.me, P = D.people;
+  if (solo) {
+    const p = P[me.col];
+    const rows = D.rows.map(r => `<tr class="${r.date === D.today ? 'today' : ''}" style="background:${rowBg(r)}">
+      <td class="dc" style="background:${rowBg(r)}">${md(r)}</td><td class="wc" style="background:${rowBg(r)}">${WD[r.wd]}</td>
+      <td class="mecol">${cellTxt(r.cells[me.col], true)}</td></tr>`).join('');
+    return `<div class="sheetwrap"><table class="sheet solo"><thead><tr><th class="dc">日期</th><th class="wc">星期</th>
+      <th class="mecol" style="background:${HDR_BG[p.role] || '#D9EAD3'}">${p.name}（${p.role}）</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  const head = D.order.map(i => `<th class="${i === me.col ? 'mecol' : ''}" style="background:${HDR_BG[P[i].role] || '#D9EAD3'}">${P[i].name}<br><small>(${P[i].role})</small></th>`).join('');
+  const rows = D.rows.map(r => `<tr class="${r.date === D.today ? 'today' : ''}" style="background:${rowBg(r)}">
+    <td class="dc" style="background:${rowBg(r)}">${md(r)} ${WD[r.wd]}</td>
+    ${D.order.map(i => `<td class="${i === me.col ? 'mecol' : ''}">${cellTxt(r.cells[i])}</td>`).join('')}</tr>`).join('');
+  return `<div class="hint">👉 上下左右滑動　·　日期、姓名會固定</div>
+    <div class="sheetwrap"><table class="sheet"><thead><tr><th class="dc">日期</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
 
-function openDay(ds) {
-  const Z = { cap: 0, left: 0 };
-  const o = S.dates.find(d => d.date === ds) || { date: ds, note: '', slots: { '整天': Z, '早班': Z, '晚班': Z }, mine: [], approved: [], pending: [], off: [] };
-  const me = S.me, st = liveStatus();
-  if (o && o.closed) return toast('這天公休' + (o.closedName ? `（${o.closedName}）` : '') + '，不用排休 🎉');
-  const [y, m, d] = ds.split('-').map(Number), w = WD[new Date(y, m - 1, d).getDay()];
-  let btns = '';
+function dayView(solo) {
+  const r = D.rows.find(x => x.date === cur);
+  if (!r) return '<div class="card muted">沒有這天的資料</div>';
+  const me = D.me, pct = t => (t - T0) / (T1 - T0) * 100;
+  const idx = (solo ? [me.col] : D.order).filter(i => r.cells[i].s.length);
+  if (r.allHol) return '<div class="card full-msg">這天公休 🎉</div>';
+  const ticks = Array.from({ length: T1 - T0 + 1 }, (_, k) => `<span style="left:${pct(T0 + k)}%">${T0 + k}</span>`).join('');
+  const rows = idx.map(i => {
+    const p = D.people[i];
+    const bars = r.cells[i].s.map(([a, b]) => `<div class="bar" style="left:${pct(a)}%;width:${pct(b) - pct(a)}%;background:${p.color}">${hm(a)}${b - a >= 3 ? '–' + hm(b) : ''}</div>`).join('');
+    return `<div class="tr ${i === me.col ? 'me' : ''}"><div class="nm" style="color:${p.color}">${p.name}${i === me.col ? '<b class="tag">我</b>' : ''}</div><div class="track">${bars}</div></div>`;
+  }).join('');
+  let extra = '';
+  if (!solo) {
+    const cnt = []; for (let t = T0; t < T1; t += .25) cnt.push(r.cells.filter(c => c.s.some(([a, b]) => a <= t && t < b)).length);
+    const off = D.people.filter((p, i) => r.cells[i].t === '排休').map(p => p.name);
+    extra = `<div class="heat"><small>在班人數</small><div class="hb">${cnt.map(n => `<i style="opacity:${Math.min(1, .1 + .22 * n)}"></i>`).join('')}</div></div>
+      ${off.length ? `<div class="off">排休：${off.join('、')}</div>` : ''}`;
+  }
+  const empty = !idx.length ? `<div class="muted" style="text-align:center;padding:20px">${solo ? (r.cells[me.col].t === '排休' ? '這天排休 🌿' : '這天沒有排你的班') : '這天沒有人上班'}</div>` : '';
+  return `<div class="card"><div class="tl"><div class="ticks">${ticks}</div>${rows}${empty}${extra}</div></div>`;
+}
 
-  let info = '';
-  if (st === 'open') {
-    me.allowed.forEach(sf => {
-      const nm = sf === '整天' ? '整天' : sf;
-      if (o.mine.includes(sf)) {
-        if (S.allowCancel) btns += `<button class="b-cancel" onclick="act('cancel','${ds}','${sf}')">取消休${nm}</button>`;
-      } else if (o.approved.includes(sf)) {
-        info += `<div class="muted" style="margin-top:6px">✅ ${nm}：${REQ}已核准，如需更改請聯絡店長</div>`;
-      } else if (o.pending.includes(sf)) {
-        btns += `<button class="b-cancel" onclick="act('withdraw','${ds}','${sf}')">撤回${nm}的${REQ}申請</button>`;
-      } else {
-        const s2 = o.slots[sf];
-        // 早晚班：只有「補上另一班、變成整天」時才扣 1 天
-        const cost = me.role !== '早晚班' ? 1 : (me.allowed.every(x => x === sf || o.mine.includes(x)) ? 1 : 0);
-        const reason = s2.left <= 0 ? (sf === '整天' && WHY[s2.why] ? `（${WHY[s2.why]}）` : '（已額滿）') : me.used + cost > me.quota ? '（天數不足）' : '';
-        btns += `<button class="b-main" ${reason ? 'disabled' : ''} onclick="act('pick','${ds}','${sf}')">選休${nm} ${reason}</button>`;
-        if (reason) btns += `<button class="b-req" onclick="reqForm('${ds}','${sf}')">提出${REQ}（${nm}）</button>`;
+function weekDates() {
+  const r = D.rows.find(x => x.date === cur) || D.rows[0];
+  const sun = addDays(r.date, -r.wd);
+  return Array.from({ length: 7 }, (_, i) => addDays(sun, i)).map(ds => D.rows.find(x => x.date === ds)).filter(Boolean);
+}
+function weekLabel() { const w = weekDates().filter(r => !(r.allHol && r.wd === 6)); return w.length ? `${md(w[0])}–${md(w[w.length - 1])}` : ''; }
+
+function weekView(solo) {
+  const me = D.me, wk = weekDates().filter(r => !(r.allHol && r.wd === 6));
+  const idx = solo ? [me.col] : D.order;
+  const head = wk.map(r => `<th class="${r.date === D.today ? 'today' : ''}">${r.m}/${r.d}<br><small>${WD[r.wd]}</small></th>`).join('');
+  const body = idx.map(i => {
+    const p = D.people[i];
+    const tds = wk.map(r => {
+      const c = r.cells[i];
+      if (c.s.length) {
+        const mine = i === me.col, share = !mine && me.col >= 0 && ov(c.s, r.cells[me.col].s);
+        const strong = mine || share;
+        const style = strong ? `background:${p.color};color:#fff` : `background:color-mix(in srgb,${p.color} 16%,white);color:color-mix(in srgb,${p.color} 80%,black)`;
+        return `<td><div class="cell ${mine ? 'mine' : ''}" style="${style}">${c.s.map(([a, b]) => `<div>${hm(a)}<br>${hm(b)}</div>`).join('')}</div></td>`;
       }
-    });
+      if (c.t === '排休') return '<td><div class="cell rest">休</div></td>';
+      if (c.t === '公休') return '<td><div class="cell hol">公休</div></td>';
+      return '<td><div class="cell none"></div></td>';
+    }).join('');
+    return `<tr class="${i === me.col ? 'merow' : ''}"><th class="rn" style="color:${p.color}">${p.name}${i === me.col ? '<br><b class="tag">我</b>' : ''}</th>${tds}</tr>`;
+  }).join('');
+  return `<div class="card" style="padding:8px"><table class="wk"><tr><th></th>${head}</tr>${body}</table>
+    ${solo ? '' : `<div class="legend"><span><i class="lg" style="background:#1E9E8B"></i>跟我同時段</span><span><i class="lg" style="background:#D5EEEA"></i>不同時段</span><span><i class="lg" style="background:var(--warn-soft)"></i>排休</span></div>`}</div>`;
+}
+
+function monthView() {
+  const me = D.me, byDate = {};
+  D.rows.forEach(r => byDate[r.date] = r);
+  const [y, m] = D.month.split('-').map(Number);
+  const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+  let work = 0, hrs = 0, rest = 0, cells = '';
+  for (let i = 0; i < first; i++) cells += '<div class="md blank"></div>';
+  for (let d = 1; d <= days; d++) {
+    const ds = `${D.month}-${String(d).padStart(2, '0')}`, r = byDate[ds];
+    const c = r ? r.cells[me.col] : { t: '', s: [] };
+    let cls = 'md', inner = '';
+    if (c.s.length) {
+      cls += ' work'; work++; c.s.forEach(([a, b]) => hrs += b - a);
+      inner = c.s.map(([a, b]) => `<div class="s">${hm(a)}<i>～${hm(b)}</i></div>`).join('');
+    } else if (c.t === '排休') { cls += ' rest'; rest++; inner = '<div class="lb">排休</div>'; }
+    else if (c.t === '公休' || (r && r.allHol)) { cls += ' hol'; inner = '<div class="lb">公休</div>'; }
+    if (ds === D.today) cls += ' today';
+    cells += `<div class="${cls}" onclick="openDay('${ds}')"><span class="n">${d}</span>${inner}</div>`;
   }
-  const fw = o.slots['整天'].why;
-  if (me.role === '正職' && !o.mine.length && !o.approved.length && WHY_LONG[fw]) {
-    info += `<div class="whybox">ℹ️ 這天${WHY_LONG[fw]}已有兼職同仁排休、名額已滿QQ</div>`;
-  }
-  btns += `<button class="b-ghost" onclick="closeSheet()">關閉</button>`;
+  return `<div class="card">
+    <div class="msum"><div><b>${work}</b><small>上班天數</small></div><div><b>${Math.round(hrs * 10) / 10}</b><small>總時數</small></div><div><b>${rest}</b><small>排休</small></div></div>
+    <div class="mgrid">${WD.map((w, i) => `<div class="mwd ${i === 0 ? 'sun' : ''}">${w}</div>`).join('')}${cells}</div>
+    <div class="legend"><span><i class="lg" style="background:var(--brand)"></i>上班</span><span><i class="lg" style="background:var(--warn-soft)"></i>排休</span><span><i class="lg" style="background:#EFEFEF"></i>公休</span><span><i class="lg" style="background:#F4F6F5"></i>沒排班</span></div></div>`;
+}
+function openDay(ds) { if (!D.rows.some(r => r.date === ds)) return; cur = ds; view = 'day'; save('sch_view', 'day'); render(); window.scrollTo(0, 0); }
 
-  const off = (o.off || []).length ? `<div class="offlist">這天已休：${o.off.map(x => `${x.name}（${x.shift}）`).join('、')}</div>` : '';
-  const tip = st === 'before' ? '<div class="muted" style="margin-top:6px">尚未開放，開放後才能選</div>'
-            : st === 'closed' ? '<div class="muted" style="margin-top:6px">已截止</div>' : '';
-  $('sheet').innerHTML = `
-    <h3>${m}/${d}（${w}）</h3>
-    <div class="slots">${['早班','晚班','整天'].map(sf => { const x = o.slots[sf];
-        const name = sf === '整天' ? '正職' : sf;
-        const txt = x.left <= 0 ? '已額滿' : sf === '整天' ? '可休' : `剩 ${x.left} 位`;
-        return `<div class="slot ${x.left <= 0 ? 'z' : ''} ${me.allowed.includes(sf) ? 'me' : ''}"><b>${name}</b>${txt}</div>`; }).join('')}</div>
-    ${o.note && !/^(週|公休)/.test(o.note) ? `<div class="muted">📌 ${o.note}</div>` : ''}
-    ${off}${info}${tip}
-    <div class="btns">${btns}</div>`;
-  $('mask').classList.add('show');
-}
-function reqForm(ds, sf) {
-  $('sheet').innerHTML = `
-    <h3>${REQ}申請</h3>
-    <div class="muted">${md(ds)}・${sf}</div>
-    <textarea id="reqText" maxlength="200" placeholder="請簡單說明需求，例如：家中有事需要處理"></textarea>
-    <div class="muted" style="margin-top:6px">送出後由店長審核。</div>
-    <div class="btns">
-      <button class="b-main" onclick="sendReq('${ds}','${sf}')">送出申請</button>
-      <button class="b-ghost" onclick="openDay('${ds}')">返回</button>
-    </div>`;
-  setTimeout(() => $('reqText') && $('reqText').focus(), 100);
-}
-function sendReq(ds, sf) {
-  const t = ($('reqText').value || '').trim();
-  if (t.length < 2) return toast('請簡單說明需求', true);
-  act('request', ds, sf, t);
+/* ---- 操作 ---- */
+function setView(v) { view = v; save('sch_view', v); firstRender = v === 'sheet'; render(); }
+function setMode(v) { mode = v; save('sch_mode', v); render(); }
+function goMonth(n) { const m = D.months[D.months.indexOf(D.month) + n]; if (m) { firstRender = true; load(m); } }
+function step(n) {
+  const target = addDays(cur, view === 'week' ? 7 * n : n);
+  if (target.slice(0, 7) === D.month) { cur = target; return render(); }
+  const m = target.slice(0, 7);
+  if (D.months.indexOf(m) < 0) return toast(`${+m.slice(5)} 月的班表還沒出來`);
+  load(m, target);
 }
 
-function closeSheet() { $('mask').classList.remove('show'); }
-$('mask').addEventListener('click', e => { if (e.target.id === 'mask') closeSheet(); });
-
-async function act(action, date, shift, reason) {
-  if (busy) return; busy = true;
-  closeSheet(); loading(true, { pick: '選休中…', cancel: '取消中…', request: '送出中…', withdraw: '撤回中…' }[action]);
-  try {
-    const res = await api({ action, k: K, date, shift, reason });
-    if (res.state) setState(res.state);
-    toast(res.ok ? '✅ ' + res.msg : res.msg, !res.ok);
-  } catch (e) {
-    toast('連線中斷，請再按一次（不確定有沒有成功的話，看日曆顏色）', true);
-    refresh();
-  } finally { loading(false); busy = false; }
-}
-
-/* 倒數與自動更新 */
-let lastSt = null;
-setInterval(() => {
-  if (!S) return;
-  const st = liveStatus();
-  if (st !== lastSt) { if (lastSt !== null) render(); lastSt = st; }
-  if (st === 'before' && $('cd')) $('cd').textContent = countdown(S.open - nowServer());
-}, 1000);
-
-function startPoll() { clearInterval(pollTimer); pollTimer = setInterval(() => { if (!document.hidden && !busy) refresh(); }, POLL_MS); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S) refresh(); });
-
-refresh(true); startPoll();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D) load(D.month, cur); });
+load();
 </script>
 </body>
 </html>
