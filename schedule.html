@@ -72,6 +72,24 @@
   .cell.rest{background:var(--warn-soft);color:var(--warn)}.cell.none{background:#F4F6F5;color:#C9CFCB}
   .cell.hol{background:#FDF0E1;color:#E08A00;font-weight:600}
   .cell.mine{outline:2px solid var(--ink);outline-offset:-2px}
+  /* ---- 月（只看自己） ---- */
+  .msum{display:flex;gap:8px;margin-bottom:10px}
+  .msum div{flex:1;background:var(--brand-soft);border-radius:12px;padding:8px 10px}
+  .msum b{display:block;font-size:20px;color:var(--brand)}.msum small{font-size:11px;color:var(--mute)}
+  .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .mwd{text-align:center;font-size:12px;color:var(--mute);padding:2px 0 4px;font-weight:600}
+  .mwd.sun{color:#6B4FB0}
+  .md{min-height:78px;border-radius:10px;background:#F4F6F5;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;color:#B7BFBA}
+  .md .n{font-size:14px;font-weight:700;align-self:flex-start;padding-left:4px}
+  .md.work{background:var(--brand);color:#fff}
+  .md.rest{background:var(--warn-soft);color:var(--warn)}
+  .md.hol{background:#EFEFEF;color:#A8A8A8}
+  .md.today{outline:2.5px solid var(--ink);outline-offset:-2.5px}
+  .md .s{font-size:11.5px;font-weight:700;line-height:1.15;text-align:center}
+  .md .s i{display:block;font-style:normal;font-weight:400;font-size:10px;opacity:.9}
+  .md .s+.s{border-top:1px solid rgba(255,255,255,.4);padding-top:2px;margin-top:1px}
+  .md .lb{font-size:12px;font-weight:700;margin-top:auto;margin-bottom:auto}
+  .md.blank{visibility:hidden}
   .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);margin-top:10px;justify-content:center}
   .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 
@@ -183,21 +201,21 @@ function render() {
   const me = D.me, solo = mode === 'me';
   const mi = D.months.indexOf(D.month);
   let nav = '';
-  if (view === 'sheet') nav = `<button onclick="goMonth(-1)" ${mi <= 0 ? 'disabled' : ''}>‹</button>${+D.month.slice(5)} 月<button onclick="goMonth(1)" ${mi >= D.months.length - 1 ? 'disabled' : ''}>›</button>`;
+  if (view === 'sheet' || view === 'month') nav = `<button onclick="goMonth(-1)" ${mi <= 0 ? 'disabled' : ''}>‹</button>${+D.month.slice(5)} 月<button onclick="goMonth(1)" ${mi >= D.months.length - 1 ? 'disabled' : ''}>›</button>`;
   else {
     const r = D.rows.find(x => x.date === cur);
     const label = view === 'day' ? (r ? `${r.m}/${r.d}（${WD[r.wd]}）` : '') : weekLabel();
     nav = `<button onclick="step(-1)">‹</button>${label}<button onclick="step(1)">›</button>`;
   }
   let body = '';
-  if (solo && me.col < 0) body = `<div class="card full-msg">班表上找不到「${me.name}」<br>請跟店長確認班表上的名字是否一致</div>`;
-  else body = view === 'sheet' ? sheetView(solo) : view === 'day' ? dayView(solo) : weekView(solo);
+  if ((solo || view === 'month') && me.col < 0) body = `<div class="card full-msg">班表上找不到「${me.name}」<br>請跟店長確認班表上的名字是否一致</div>`;
+  else body = view === 'sheet' ? sheetView(solo) : view === 'day' ? dayView(solo) : view === 'week' ? weekView(solo) : monthView();
 
   $('app').innerHTML = `
     <header><h1>蛋白盒子-南崁店<br>班表</h1><div class="who"><b>${me.name}</b><br>${me.role}</div></header>
     <div class="pages"><a class="on">📅 班表</a><a href="index.html?k=${encodeURIComponent(K)}">🏖 選休</a></div>
-    <div class="tabs">${[['sheet','班表'],['day','日'],['week','週']].map(([v, t]) => `<button class="${view === v ? 'on' : ''}" onclick="setView('${v}')">${t}</button>`).join('')}</div>
-    <div class="bar2"><div class="mode">${[['all','全部'],['me','只看自己']].map(([v, t]) => `<button class="${mode === v ? 'on' : ''}" onclick="setMode('${v}')">${t}</button>`).join('')}</div><div class="nav">${nav}</div></div>
+    <div class="tabs">${[['sheet','班表'],['day','日'],['week','週'],['month','月']].map(([v, t]) => `<button class="${view === v ? 'on' : ''}" onclick="setView('${v}')">${t}</button>`).join('')}</div>
+    <div class="bar2">${view === 'month' ? '<div class="muted">🙋 只顯示自己的班・點日期看當天</div>' : `<div class="mode">${[['all','全部'],['me','只看自己']].map(([v, t]) => `<button class="${mode === v ? 'on' : ''}" onclick="setMode('${v}')">${t}</button>`).join('')}</div>`}<div class="nav">${nav}</div></div>
     ${body}`;
 
   // 班表第一次打開時，自動捲到今天
@@ -279,6 +297,32 @@ function weekView(solo) {
   return `<div class="card" style="padding:8px"><table class="wk"><tr><th></th>${head}</tr>${body}</table>
     ${solo ? '' : `<div class="legend"><span><i class="lg" style="background:#1E9E8B"></i>跟我同時段</span><span><i class="lg" style="background:#D5EEEA"></i>不同時段</span><span><i class="lg" style="background:var(--warn-soft)"></i>排休</span></div>`}</div>`;
 }
+
+function monthView() {
+  const me = D.me, byDate = {};
+  D.rows.forEach(r => byDate[r.date] = r);
+  const [y, m] = D.month.split('-').map(Number);
+  const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+  let work = 0, hrs = 0, rest = 0, cells = '';
+  for (let i = 0; i < first; i++) cells += '<div class="md blank"></div>';
+  for (let d = 1; d <= days; d++) {
+    const ds = `${D.month}-${String(d).padStart(2, '0')}`, r = byDate[ds];
+    const c = r ? r.cells[me.col] : { t: '', s: [] };
+    let cls = 'md', inner = '';
+    if (c.s.length) {
+      cls += ' work'; work++; c.s.forEach(([a, b]) => hrs += b - a);
+      inner = c.s.map(([a, b]) => `<div class="s">${hm(a)}<i>～${hm(b)}</i></div>`).join('');
+    } else if (c.t === '排休') { cls += ' rest'; rest++; inner = '<div class="lb">排休</div>'; }
+    else if (c.t === '公休' || (r && r.allHol)) { cls += ' hol'; inner = '<div class="lb">公休</div>'; }
+    if (ds === D.today) cls += ' today';
+    cells += `<div class="${cls}" onclick="openDay('${ds}')"><span class="n">${d}</span>${inner}</div>`;
+  }
+  return `<div class="card">
+    <div class="msum"><div><b>${work}</b><small>上班天數</small></div><div><b>${Math.round(hrs * 10) / 10}</b><small>總時數</small></div><div><b>${rest}</b><small>排休</small></div></div>
+    <div class="mgrid">${WD.map((w, i) => `<div class="mwd ${i === 0 ? 'sun' : ''}">${w}</div>`).join('')}${cells}</div>
+    <div class="legend"><span><i class="lg" style="background:var(--brand)"></i>上班</span><span><i class="lg" style="background:var(--warn-soft)"></i>排休</span><span><i class="lg" style="background:#EFEFEF"></i>公休</span><span><i class="lg" style="background:#F4F6F5"></i>沒排班</span></div></div>`;
+}
+function openDay(ds) { if (!D.rows.some(r => r.date === ds)) return; cur = ds; view = 'day'; save('sch_view', 'day'); render(); window.scrollTo(0, 0); }
 
 /* ---- 操作 ---- */
 function setView(v) { view = v; save('sch_view', v); firstRender = v === 'sheet'; render(); }
