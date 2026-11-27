@@ -216,7 +216,7 @@ function render() {
     <header><h1>蛋白盒子-南崁店<br>班表</h1><div class="who"><b>${me.name}</b><br>${me.role}</div></header>
     <div class="pages"><a class="on">📅 班表</a><a href="leave.html?k=${encodeURIComponent(K)}">🏖 選休${D.leave && D.leave.open ? '<span class="badge">開放中</span>' : ''}</a></div>
     <div class="tabs">${[['sheet','班表'],['day','日'],['week','週'],['month','月']].map(([v, t]) => `<button class="${view === v ? 'on' : ''}" onclick="setView('${v}')">${t}</button>`).join('')}</div>
-    <div class="bar2">${view === 'month' ? '<div class="muted">🙋 只顯示自己的班・點日期看當天</div>' : `<div class="mode">${[['all','全部'],['me','只看自己']].map(([v, t]) => `<button class="${mode === v ? 'on' : ''}" onclick="setMode('${v}')">${t}</button>`).join('')}</div>`}<div class="nav">${nav}</div></div>
+    <div class="bar2">${view === 'month' ? '<div></div>' : `<div class="mode">${[['all','全部'],['me','只看自己']].map(([v, t]) => `<button class="${mode === v ? 'on' : ''}" onclick="setMode('${v}')">${t}</button>`).join('')}</div>`}<div class="nav">${nav}</div></div>
     ${body}`;
 
   // 班表第一次打開時，自動捲到今天
@@ -241,8 +241,7 @@ function sheetView(solo) {
   const rows = D.rows.map(r => `<tr class="${r.date === D.today ? 'today' : ''}" style="background:${rowBg(r)}">
     <td class="dc" style="background:${rowBg(r)}">${md(r)} ${WD[r.wd]}</td>
     ${D.order.map(i => `<td class="${i === me.col ? 'mecol' : ''}">${cellTxt(r.cells[i])}</td>`).join('')}</tr>`).join('');
-  return `<div class="hint">👉 上下左右滑動　·　日期、姓名會固定</div>
-    <div class="sheetwrap"><table class="sheet"><thead><tr><th class="dc">日期</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="sheetwrap"><table class="sheet"><thead><tr><th class="dc">日期</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function dayView(solo) {
