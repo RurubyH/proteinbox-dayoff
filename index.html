@@ -17,7 +17,7 @@
   h1{font-size:19px;margin:0;line-height:1.3}
   .who{font-size:13px;color:var(--mute);text-align:right}.who b{color:var(--ink);font-size:15px}
   .pages{display:flex;gap:8px;margin-bottom:12px}
-  .pages a{flex:1;text-align:center;padding:9px;border-radius:12px;background:#fff;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;border:1.5px solid var(--line)}
+  .pages a{flex:1;text-align:center;padding:9px 0;border-radius:12px;background:#fff;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;border:1.5px solid var(--line)}
   .pages a.on{background:var(--brand);border-color:var(--brand);color:#fff}
   .badge{background:var(--warn);color:#fff;font-size:10.5px;padding:1px 6px;border-radius:10px;margin-left:5px;vertical-align:1px}
   .tabs{display:flex;gap:6px;margin-bottom:9px}
@@ -57,7 +57,7 @@
   .tr.me{background:var(--brand-soft);border-radius:10px}
   .nm{width:68px;font-size:13px;font-weight:700;padding-left:6px;flex:none}
   .tag{background:var(--brand);color:#fff;font-size:10px;padding:0 5px;border-radius:5px;margin-left:3px;font-weight:700}
-  .track{position:relative;flex:1;height:26px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/11 - 1px),#EEF0EF calc(100%/11 - 1px),#EEF0EF calc(100%/11))}
+  .track{position:relative;flex:1;height:26px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 1px),#EEF0EF calc(100%/12 - 1px),#EEF0EF calc(100%/12))}
   .bar{position:absolute;height:26px;border-radius:7px;color:#fff;font-size:11px;line-height:26px;padding-left:5px;white-space:nowrap;overflow:hidden}
   .heat{margin-top:10px;display:flex;align-items:center}.heat small{width:68px;font-size:11px;color:#888;padding-left:6px;flex:none}
   .hb{flex:1;display:flex;height:14px;border-radius:4px;overflow:hidden}.hb i{flex:1;background:#D9532B}
@@ -73,6 +73,12 @@
   .cell.rest{background:var(--warn-soft);color:var(--warn)}.cell.none{background:#F4F6F5;color:#C9CFCB}
   .cell.hol{background:#FDF0E1;color:#E08A00;font-weight:600}
   .cell.mine{outline:2px solid var(--ink);outline-offset:-2px}
+  /* ---- 加班 ---- */
+  .otc{display:table;margin:3px auto 0;background:#F08A24;color:#fff;border-radius:5px;font-size:10.5px;font-weight:700;padding:1px 5px}
+  .md .otb{margin-top:auto;margin-bottom:1px;background:#F08A24;color:#fff;font-size:10px;font-weight:700;padding:0 5px;border-radius:6px}
+  .msum .o{background:#FDEBD8}.msum .o b{color:#C96A0F}
+  .bar.ot{background:repeating-linear-gradient(135deg,#F08A24 0,#F08A24 6px,#F4A251 6px,#F4A251 12px)}
+  .cell .ob{font-size:9.5px;background:#F08A24;color:#fff;border-radius:5px;padding:0 3px;margin:1px auto 0}
   /* ---- 月（只看自己） ---- */
   .msum{display:flex;gap:8px;margin-bottom:10px}
   .msum div{flex:1;background:var(--brand-soft);border-radius:12px;padding:8px 10px}
@@ -118,7 +124,7 @@ const COLORS = { '陳芮葶':'#2F6BD8','黃雅惠':'#7A4FD0','翁筱柔':'#1E9E8
   '呂亞蒨':'#C2408F','沈惠珊':'#4C9A2A','鄭允':'#8C6D3F','楊淑芬':'#3A9BC4','洪坤儀':'#E05A2B' };
 const SPARE = ['#5B6770','#B8860B','#2E8B57','#8B008B','#4682B4','#A0522D'];
 const HDR_BG = { '正職':'#CFE2F3' };   // 原班表的標題底色；其他職稱用綠色
-const T0 = 9, T1 = 20;                  // 日檢視時間軸 09:00–20:00
+const T0 = 9, T1 = 21;                  // 日檢視時間軸 09:00–20:00
 
 let K = new URLSearchParams(location.search).get('k') || '';
 try { if (K) localStorage.setItem('leave_k', K); else K = localStorage.getItem('leave_k') || ''; } catch (e) {}
@@ -180,6 +186,8 @@ function prep(res) {
     r.allHol = r.cells.length && r.cells.every(c => c.t === '公休');
     r.work = r.cells.some(c => c.s.length);
   });
+  res.otBy = {};   // { 日期: { 姓名: [加班...] } }
+  (res.ot || []).forEach(o => { const d = res.otBy[o.date] = res.otBy[o.date] || {}; (d[o.name] = d[o.name] || []).push(o); });
   const mc = res.me.col;
   res.order = mc >= 0 ? [mc].concat(res.people.map((_, i) => i).filter(i => i !== mc)) : res.people.map((_, i) => i);
   return res;
@@ -194,6 +202,11 @@ function cellTxt(c, solo) {
   const txt = solo ? c.t.replace(/\s*\/\s*/g, ' / ') : c.t.replace(/\s*\/\s*/g, '<br>');
   return color ? `<span style="color:${color}">${txt}</span>` : txt;
 }
+const otOf = (ds, name) => ((D.otBy[ds] || {})[name] || []);
+const otMin = (ds, name) => otOf(ds, name).reduce((s, o) => s + o.min, 0);
+const otTag = (ds, name) => otOf(ds, name).map(o => `<div class="otc">加班 ${o.start}-${o.end}</div>`).join('');
+const otSegs = (ds, name) => otOf(ds, name).map(o => { const [a, b] = o.start.split(':').map(Number), [c, d] = o.end.split(':').map(Number); return [a + b / 60, c + d / 60]; });
+const durTxt = m => m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : `${m}分`;
 function addDays(ds, n) { const [y, m, d] = ds.split('-').map(Number); const x = new Date(y, m - 1, d + n);
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }
 
@@ -214,7 +227,7 @@ function render() {
 
   $('app').innerHTML = `
     <header><h1>蛋白盒子-南崁店<br>班表</h1><div class="who"><b>${me.name}</b><br>${me.role}</div></header>
-    <div class="pages"><a class="on">📅 班表</a><a href="leave.html?k=${encodeURIComponent(K)}">🏖 選休${D.leave && D.leave.open ? '<span class="badge">開放中</span>' : ''}</a></div>
+    <div class="pages"><a class="on">📅 班表</a><a href="ot.html?k=${encodeURIComponent(K)}">⏱ 加班</a><a href="leave.html?k=${encodeURIComponent(K)}">🏖 選休${D.leave && D.leave.open ? '<span class="badge">開放中</span>' : ''}</a></div>
     <div class="tabs">${[['sheet','班表'],['day','日'],['week','週'],['month','月']].map(([v, t]) => `<button class="${view === v ? 'on' : ''}" onclick="setView('${v}')">${t}</button>`).join('')}</div>
     <div class="bar2">${view === 'month' ? '<div></div>' : `<div class="mode">${[['all','全部'],['me','只看自己']].map(([v, t]) => `<button class="${mode === v ? 'on' : ''}" onclick="setMode('${v}')">${t}</button>`).join('')}</div>`}<div class="nav">${nav}</div></div>
     ${body}`;
@@ -233,14 +246,14 @@ function sheetView(solo) {
     const p = P[me.col];
     const rows = D.rows.map(r => `<tr class="${r.date === D.today ? 'today' : ''}" style="background:${rowBg(r)}">
       <td class="dc" style="background:${rowBg(r)}">${md(r)}</td><td class="wc" style="background:${rowBg(r)}">${WD[r.wd]}</td>
-      <td class="mecol">${cellTxt(r.cells[me.col], true)}</td></tr>`).join('');
+      <td class="mecol">${cellTxt(r.cells[me.col], true)}${otTag(r.date, p.name)}</td></tr>`).join('');
     return `<div class="sheetwrap"><table class="sheet solo"><thead><tr><th class="dc">日期</th><th class="wc">星期</th>
       <th class="mecol" style="background:${HDR_BG[p.role] || '#D9EAD3'}">${p.name}（${p.role}）</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   const head = D.order.map(i => `<th class="${i === me.col ? 'mecol' : ''}" style="background:${HDR_BG[P[i].role] || '#D9EAD3'}">${P[i].name}<br><small>(${P[i].role})</small></th>`).join('');
   const rows = D.rows.map(r => `<tr class="${r.date === D.today ? 'today' : ''}" style="background:${rowBg(r)}">
     <td class="dc" style="background:${rowBg(r)}">${md(r)} ${WD[r.wd]}</td>
-    ${D.order.map(i => `<td class="${i === me.col ? 'mecol' : ''}">${cellTxt(r.cells[i])}</td>`).join('')}</tr>`).join('');
+    ${D.order.map(i => `<td class="${i === me.col ? 'mecol' : ''}">${cellTxt(r.cells[i])}${otTag(r.date, P[i].name)}</td>`).join('')}</tr>`).join('');
   return `<div class="sheetwrap"><table class="sheet"><thead><tr><th class="dc">日期</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
@@ -248,12 +261,13 @@ function dayView(solo) {
   const r = D.rows.find(x => x.date === cur);
   if (!r) return '<div class="card muted">沒有這天的資料</div>';
   const me = D.me, pct = t => (t - T0) / (T1 - T0) * 100;
-  const idx = (solo ? [me.col] : D.order).filter(i => r.cells[i].s.length);
-  if (r.allHol) return '<div class="card full-msg">這天公休 🎉</div>';
+  const idx = (solo ? [me.col] : D.order).filter(i => r.cells[i].s.length || otOf(r.date, D.people[i].name).length);
+  if (r.allHol && !idx.length) return '<div class="card full-msg">這天公休 🎉</div>';
   const ticks = Array.from({ length: T1 - T0 + 1 }, (_, k) => `<span style="left:${pct(T0 + k)}%">${T0 + k}</span>`).join('');
   const rows = idx.map(i => {
     const p = D.people[i];
-    const bars = r.cells[i].s.map(([a, b]) => `<div class="bar" style="left:${pct(a)}%;width:${pct(b) - pct(a)}%;background:${p.color}">${hm(a)}${b - a >= 3 ? '–' + hm(b) : ''}</div>`).join('');
+    const bars = r.cells[i].s.map(([a, b]) => `<div class="bar" style="left:${pct(a)}%;width:${pct(b) - pct(a)}%;background:${p.color}">${hm(a)}${b - a >= 3 ? '–' + hm(b) : ''}</div>`).join('')
+      + otSegs(r.date, p.name).map(([a, b]) => `<div class="bar ot" style="left:${pct(Math.max(a, T0))}%;width:${Math.max(0, pct(Math.min(b, T1 + 1)) - pct(Math.max(a, T0)))}%">加</div>`).join('');
     return `<div class="tr ${i === me.col ? 'me' : ''}"><div class="nm" style="color:${p.color}">${p.name}${i === me.col ? '<b class="tag">我</b>' : ''}</div><div class="track">${bars}</div></div>`;
   }).join('');
   let extra = '';
@@ -286,8 +300,11 @@ function weekView(solo) {
         const mine = i === me.col, share = !mine && me.col >= 0 && ov(c.s, r.cells[me.col].s);
         const strong = mine || share;
         const style = strong ? `background:${p.color};color:#fff` : `background:color-mix(in srgb,${p.color} 16%,white);color:color-mix(in srgb,${p.color} 80%,black)`;
-        return `<td><div class="cell ${mine ? 'mine' : ''}" style="${style}">${c.s.map(([a, b]) => `<div>${hm(a)}<br>${hm(b)}</div>`).join('')}</div></td>`;
+        const om = otMin(r.date, p.name);
+        return `<td><div class="cell ${mine ? 'mine' : ''}" style="${style}">${c.s.map(([a, b]) => `<div>${hm(a)}<br>${hm(b)}</div>`).join('')}${om ? `<div class="ob">+${durTxt(om)}</div>` : ''}</div></td>`;
       }
+      const om0 = otMin(r.date, p.name);
+      if (om0) return `<td><div class="cell" style="background:#FDEBD8;color:#C96A0F">加班<div class="ob">+${durTxt(om0)}</div></div></td>`;
       if (c.t === '排休') return '<td><div class="cell rest">休</div></td>';
       if (c.t === '公休') return '<td><div class="cell hol">公休</div></td>';
       return '<td><div class="cell none"></div></td>';
@@ -303,7 +320,7 @@ function monthView() {
   D.rows.forEach(r => byDate[r.date] = r);
   const [y, m] = D.month.split('-').map(Number);
   const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
-  let work = 0, hrs = 0, rest = 0, cells = '';
+  let work = 0, hrs = 0, rest = 0, otm = 0, cells = '';
   for (let i = 0; i < first; i++) cells += '<div class="md blank"></div>';
   for (let d = 1; d <= days; d++) {
     const ds = `${D.month}-${String(d).padStart(2, '0')}`, r = byDate[ds];
@@ -315,12 +332,14 @@ function monthView() {
     } else if (c.t === '排休') { cls += ' rest'; rest++; inner = '<div class="lb">排休</div>'; }
     else if (c.t === '公休' || (r && r.allHol)) { cls += ' hol'; inner = '<div class="lb">公休</div>'; }
     if (ds === D.today) cls += ' today';
-    cells += `<div class="${cls}" onclick="openDay('${ds}')"><span class="n">${d}</span>${inner}</div>`;
+    const om = otMin(ds, me.name); otm += om;
+    if (om && !c.s.length && !inner) inner = '<div class="lb" style="color:#C96A0F">加班</div>';
+    cells += `<div class="${cls}" onclick="openDay('${ds}')"><span class="n">${d}</span>${inner}${om ? `<div class="otb">+${durTxt(om)}</div>` : ''}</div>`;
   }
   return `<div class="card">
-    <div class="msum"><div><b>${work}</b><small>上班天數</small></div><div><b>${Math.round(hrs * 10) / 10}</b><small>總時數</small></div><div><b>${rest}</b><small>排休</small></div></div>
+    <div class="msum"><div><b>${work}</b><small>上班天數</small></div><div><b>${Math.round(hrs * 10) / 10}</b><small>總時數</small></div><div><b>${rest}</b><small>排休</small></div><div class="o"><b>${otm ? durTxt(otm) : 0}</b><small>加班</small></div></div>
     <div class="mgrid">${WD.map((w, i) => `<div class="mwd ${i === 0 ? 'sun' : ''}">${w}</div>`).join('')}${cells}</div>
-    <div class="legend"><span><i class="lg" style="background:var(--brand)"></i>上班</span><span><i class="lg" style="background:var(--warn-soft)"></i>排休</span><span><i class="lg" style="background:#EFEFEF"></i>公休</span><span><i class="lg" style="background:#F4F6F5"></i>沒排班</span></div></div>`;
+    <div class="legend"><span><i class="lg" style="background:var(--brand)"></i>上班</span><span><i class="lg" style="background:#F08A24"></i>加班</span><span><i class="lg" style="background:var(--warn-soft)"></i>排休</span><span><i class="lg" style="background:#EFEFEF"></i>公休</span></div></div>`;
 }
 function openDay(ds) { if (!D.rows.some(r => r.date === ds)) return; cur = ds; view = 'day'; save('sch_view', 'day'); render(); window.scrollTo(0, 0); }
 

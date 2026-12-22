@@ -132,6 +132,15 @@
   .ilist .d{font-weight:700;font-size:14.5px}
   .ilist .m{font-size:13px;color:#8E2A1F;line-height:1.65}
   .okbox{text-align:center;padding:22px 0;color:var(--brand);font-weight:700;font-size:15px}
+  .otc{display:table;margin:3px auto 0;background:#F08A24;color:#fff;border-radius:5px;font-size:10.5px;font-weight:700;padding:1px 5px}
+  .oth{font-weight:700;color:#C96A0F;font-size:14.5px;text-align:right;white-space:nowrap}.oth small{display:block;font-weight:400;color:var(--mute);font-size:11px}
+  .oth.z{color:#C9CFCB}
+  .otbig{display:flex;gap:8px;margin:10px 0}.otbig div{flex:1;background:#FDEBD8;border-radius:12px;padding:8px 12px}
+  .otbig b{display:block;font-size:20px;color:#C96A0F}.otbig small{font-size:11px;color:#9A6A3A}
+  .otd{padding:10px 0;border-bottom:1px dashed var(--line)}.otd:last-child{border-bottom:none}
+  .otd .a{display:flex;justify-content:space-between;align-items:center;font-size:14.5px}.otd .a span{color:#C96A0F;font-weight:700}
+  .otd .b{font-size:13px;margin-top:2px}.otd .c{font-size:11.5px;color:var(--mute);margin-top:2px;display:flex;justify-content:space-between;align-items:center}
+  .otd .x2{font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:7px;padding:3px 8px;cursor:pointer}
   .page{display:none}.page.on{display:block}
   .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%;text-align:center;display:none}
   .toast.err{background:var(--warn)}
@@ -206,7 +215,7 @@ function shiftMonth(n) {
   const [y, m] = MONTH.split('-').map(Number);
   const d = new Date(y, m - 1 + n, 1);
   MONTH = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  load(true).then(() => { if (TAB === 'sch') schEnsure(); });
+  load(true).then(() => { if (TAB === 'sch') { schEnsure(); if (SCH_VIEW === 'ot') otEnsure(); } });
 }
 
 /* ================= 畫面 ================= */
@@ -485,6 +494,7 @@ async function schEnsure(force) {
   finally { schBusy = false; loading(false); if (TAB === 'sch') render(); }
 }
 function schPill() {
+  if (SCH_VIEW === 'ot') { const o = OTA[MONTH]; if (!o) return ''; const m = o.recs.reduce((s, r) => s + r.min, 0); return `<span class="pill" style="background:#F08A24">加班共 ${otDur(m)}</span>`; }
   const d = SCH[MONTH];
   if (!d || d.missing) return '';
   const n = Object.keys(d.byDate).length;
@@ -495,15 +505,66 @@ function pageSch() {
   if (!d) { schEnsure(); return '<div class="empty">載入中…</div>'; }
   if (d.missing) return `<div class="card empty">還沒有 ${+MONTH.slice(5)} 月的班表<br><span style="font-size:12.5px">試算表分頁名稱要是「${MONTH}班表」</span></div>`;
   const nIss = d.issues.length, nDays = Object.keys(d.byDate).length, work = d.rows.filter(r => r.n).length;
-  const seg = `<div class="sseg">${[['cal','月曆'],['tbl','班表'],['chk','檢查' + (nDays ? `（${nDays}）` : '')]].map(([k, t]) =>
+  const seg = `<div class="sseg">${[['cal','月曆'],['tbl','班表'],['chk','檢查' + (nDays ? `（${nDays}）` : '')],['ot','加班']].map(([k, t]) =>
     `<span class="${SCH_VIEW === k ? 'on' : ''}" onclick="SCH_VIEW='${k}';render()">${t}</span>`).join('')}</div>`;
   const stats = `<div class="stats"><div class="stat"><b>${work}</b><span>營業天數</span></div>
     <div class="stat ${nDays ? 'r' : ''}"><b>${nDays}</b><span>不符規則天數</span></div>
     <div class="stat ${nIss ? 'r' : ''}"><b>${nIss}</b><span>不符項目</span></div></div>`;
-  const body = SCH_VIEW === 'tbl' ? schTable(d) : SCH_VIEW === 'chk' ? schCheck(d) : schCal(d);
+  const body = SCH_VIEW === 'tbl' ? schTable(d) : SCH_VIEW === 'chk' ? schCheck(d) : SCH_VIEW === 'ot' ? otPage() : schCal(d);
   return stats + seg + body + `<button class="b-ghost full" style="width:100%" onclick="schEnsure(true)">🔄 重新讀取試算表</button>
     <div class="hint" style="margin-top:8px">要改班表請直接改試算表的「${MONTH}班表」分頁，改完按重新讀取</div>`;
 }
+/* ---- 加班統計（算薪水用） ---- */
+let OTA = {}, otBusy = false;
+const otDur = m => m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分`;
+const otH = m => (Math.round(m / 60 * 100) / 100) + ' h';
+async function otEnsure(force) {
+  if (otBusy || (!force && OTA[MONTH])) return;
+  otBusy = true; loading(true);
+  try { const res = await api({ action: 'adminOT' }); if (res.ok) OTA[res.ot.month] = res.ot; else toast(res.msg, true); }
+  catch (e) { toast('連線中斷，請再試一次', true); }
+  finally { otBusy = false; loading(false); if (TAB === 'sch' && SCH_VIEW === 'ot') render(); }
+}
+function otPage() {
+  const o = OTA[MONTH];
+  if (!o) { otEnsure(); return '<div class="empty">載入中…</div>'; }
+  const tot = {}, cnt = {};
+  o.recs.forEach(r => { tot[r.name] = (tot[r.name] || 0) + r.min; cnt[r.name] = (cnt[r.name] || 0) + 1; });
+  const rows = o.people.map(p => `<div class="emp" onclick="otPerson('${esc(p.name)}')" style="cursor:pointer">
+      <div class="av">${esc(p.name[0])}</div>
+      <div class="info"><b>${esc(p.name)}</b><div class="s">${esc(p.role)}${cnt[p.name] ? `・${cnt[p.name]} 筆` : ''}</div></div>
+      <div class="oth ${tot[p.name] ? '' : 'z'}">${tot[p.name] ? `${otDur(tot[p.name])}<small>${otH(tot[p.name])}</small>` : '—'}</div></div>`).join('');
+  return `<div class="card">${rows}</div>
+    <button class="b-ghost full" style="width:100%" onclick="otEnsure(true)">🔄 重新讀取</button>
+    <div class="hint" style="margin-top:8px">點名字看個人明細・小時數可直接拿來算薪水<br>原始資料在試算表「加班紀錄」分頁</div>`;
+}
+function otPerson(name) {
+  const o = OTA[MONTH], recs = o.recs.filter(r => r.name === name);
+  const m = recs.reduce((s, r) => s + r.min, 0);
+  openSheet(`<h3>${esc(name)}</h3><div style="font-size:13px;color:var(--mute)">${+MONTH.slice(5)} 月加班明細</div>
+    <div class="otbig"><div><b>${m ? otDur(m) : '0'}</b><small>加班時數（${otH(m)}）</small></div><div><b>${recs.length}</b><small>筆數</small></div></div>
+    ${recs.length ? recs.map(r => `<div class="otd"><div class="a"><b>${md(r.date)}</b><span>${otDur(r.min)}</span></div>
+      <div class="b">${r.start}–${r.end}${r.reason ? '・' + esc(r.reason) : ''}${r.onShift ? '' : '<span class="tag">非排班日</span>'}</div>
+      <div class="c"><span>填寫：${esc(r.by)}${r.by !== r.name ? '（代填）' : ''}・登記於 ${esc(r.created)}</span><span class="x2" onclick="otDel('${r.id}','${esc(name)}')">刪除</span></div></div>`).join('')
+      : '<div class="empty">這個月沒有加班紀錄</div>'}
+    <button class="b-ghost full" style="width:100%" onclick="closeSheet()">關閉</button>`);
+}
+function otDel(id, name) {
+  const r = OTA[MONTH].recs.find(x => x.id === id);
+  openSheet(`<h3>刪除這筆加班？</h3><div class="who"><b>${esc(r.name)}</b>・${md(r.date)}<br>${r.start}–${r.end}（${otDur(r.min)}）${r.reason ? '<br>' + esc(r.reason) : ''}<br><span style="color:var(--mute);font-size:12.5px">填寫：${esc(r.by)}</span></div>
+    <div class="sub">試算表會保留這筆，標記「已刪除」</div>
+    <button class="b-no full" style="width:100%" onclick="otDelGo('${id}','${esc(name)}')">確定刪除</button>
+    <button class="b-ghost full" style="width:100%" onclick="otPerson('${esc(name)}')">返回</button>`);
+}
+async function otDelGo(id, name) {
+  if (busy) return; busy = true; loading(true);
+  try {
+    const res = await api({ action: 'adminOTDelete', id });
+    if (res.ok) { OTA[res.ot.month] = res.ot; delete SCH[res.ot.month]; render(); otPerson(name); toast('已刪除'); } else toast(res.msg, true);
+  } catch (e) { toast('連線中斷，請再試一次', true); }
+  finally { loading(false); busy = false; }
+}
+
 function schCal(d) {
   const [y, m] = MONTH.split('-').map(Number);
   const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
@@ -542,7 +603,9 @@ function schTable(d) {
   const head = d.people.map(p => `<th style="background:${p.role === '正職' ? '#CFE2F3' : '#D9EAD3'}">${esc(p.name)}<br><small>(${esc(p.role)})</small></th>`).join('');
   const cell = c => { if (!c.t) return ''; const col = c.c || (c.t === '公休' ? '#FF9900' : c.t === '排休' ? '#E00000' : '');
     const t = esc(c.t).replace(/\s*\/\s*/g, '<br>'); return col ? `<span style="color:${col}">${t}</span>` : t; };
-  const rows = d.rows.map(r => `<tr style="background:${bg(r)}"><td class="dc ${d.byDate[r.date] ? 'bad' : ''}" style="background:${bg(r)}" ${r.n ? `onclick="schDay('${r.date}')"` : ''}>${d.byDate[r.date] ? '⚠ ' : ''}${r.m}/${String(r.d).padStart(2, '0')} ${WD[r.wd]}</td>${r.cells.map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('');
+  const otm = {}; (d.ot || []).forEach(o => { const k = o.date + '|' + o.name; (otm[k] = otm[k] || []).push(o); });
+  const otTag = (ds, n) => (otm[ds + '|' + n] || []).map(o => `<div class="otc">加班 ${o.start}-${o.end}</div>`).join('');
+  const rows = d.rows.map(r => `<tr style="background:${bg(r)}"><td class="dc ${d.byDate[r.date] ? 'bad' : ''}" style="background:${bg(r)}" ${r.n ? `onclick="schDay('${r.date}')"` : ''}>${d.byDate[r.date] ? '⚠ ' : ''}${r.m}/${String(r.d).padStart(2, '0')} ${WD[r.wd]}</td>${r.cells.map((c, i) => `<td>${cell(c)}${otTag(r.date, d.people[i].name)}</td>`).join('')}</tr>`).join('');
   return `<div class="swrap"><table class="st"><thead><tr><th class="dc">日期</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
     <div class="hint" style="margin-top:6px">⚠ 紅字日期＝不符規則，點日期看詳情</div>`;
 }
