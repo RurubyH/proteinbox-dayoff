@@ -97,6 +97,41 @@
   .who{font-size:14px;line-height:1.9;margin:10px 0;background:#F7F8F7;border-radius:10px;padding:8px 12px}
   .who .k{color:var(--mute);display:inline-block;width:62px}
   .tag{font-size:11px;padding:1px 6px;border-radius:10px;background:var(--gold-soft);color:#B07415;margin-left:3px}
+  /* ---- 班表 ---- */
+  .sseg{display:flex;background:#EEF1EF;border-radius:10px;padding:3px;gap:3px;margin-bottom:12px}
+  .sseg span{flex:1;text-align:center;padding:8px 0;border-radius:8px;font-size:14px;cursor:pointer;color:var(--mute)}
+  .sseg span.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .stat.r b{color:var(--warn)}
+  .sd{min-height:58px;border-radius:9px;border:1.5px solid var(--line);background:#fff;padding:3px 2px;text-align:center;font-size:11px;line-height:1.35;cursor:pointer;position:relative}
+  .sd .n{font-size:14px;font-weight:700}
+  .sd .c{color:var(--brand);font-weight:600}
+  .sd.bad{background:var(--warn-soft);border-color:#F2B8B0}.sd.bad .c{color:var(--warn)}
+  .sd.shol{background:#F0F2F1;color:#B7BFBA;border-color:transparent;cursor:default}
+  .sd.today{outline:2px solid var(--ink);outline-offset:-2px}
+  .sd.sun .n{color:#6B4FB0}
+  .swrap{overflow:auto;max-height:calc(100vh - 300px);min-height:280px;border:1px solid #9AA39E;border-radius:10px;background:#fff;-webkit-overflow-scrolling:touch}
+  table.st{border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap}
+  .st th,.st td{border-right:1px solid #C3C9C5;border-bottom:1px solid #C3C9C5;padding:4px 6px;text-align:center;line-height:1.3}
+  .st thead th{position:sticky;top:0;z-index:2;background:#FFF2CC;font-size:12.5px}
+  .st thead th small{font-weight:400;font-size:10.5px}
+  .st .dc{position:sticky;left:0;z-index:1;font-weight:700;min-width:62px;box-shadow:2px 0 4px rgba(0,0,0,.10)}
+  .st thead .dc{z-index:3}
+  .st td{min-width:92px;height:36px}.st td.dc{min-width:0}
+  .st .dc.bad{color:var(--warn)}
+  .tl .ticks{position:relative;height:16px;margin-left:62px;margin-bottom:4px}
+  .tl .ticks span{position:absolute;transform:translateX(-50%);font-size:10px;color:#999}
+  .tr{display:flex;align-items:center;height:38px}
+  .tr .nm{width:62px;font-size:12.5px;font-weight:700;flex:none}
+  .track{position:relative;flex:1;height:24px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/11 - 1px),#EEF0EF calc(100%/11 - 1px),#EEF0EF calc(100%/11))}
+  .bar{position:absolute;height:24px;border-radius:7px;color:#fff;font-size:10.5px;line-height:24px;padding-left:4px;white-space:nowrap;overflow:hidden}
+  .hb{display:flex;height:12px;border-radius:4px;overflow:hidden;margin-left:62px;margin-top:6px}.hb i{flex:1;background:#D9532B}
+  .iss{background:var(--warn-soft);border-radius:10px;padding:8px 11px;font-size:13.5px;line-height:1.7;color:#8E2A1F;margin:10px 0}
+  .iss b{color:var(--warn)}
+  .ilist .grp{padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+  .ilist .grp:last-child{border-bottom:none}
+  .ilist .d{font-weight:700;font-size:14.5px}
+  .ilist .m{font-size:13px;color:#8E2A1F;line-height:1.65}
+  .okbox{text-align:center;padding:22px 0;color:var(--brand);font-weight:700;font-size:15px}
   .page{display:none}.page.on{display:block}
   .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%;text-align:center;display:none}
   .toast.err{background:var(--warn)}
@@ -171,7 +206,7 @@ function shiftMonth(n) {
   const [y, m] = MONTH.split('-').map(Number);
   const d = new Date(y, m - 1 + n, 1);
   MONTH = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  load(true);
+  load(true).then(() => { if (TAB === 'sch') schEnsure(); });
 }
 
 /* ================= 畫面 ================= */
@@ -182,21 +217,22 @@ function render() {
   $('root').innerHTML = `
     <div class="top">
       <div class="t">蛋白盒子-南崁店</div>
-      <h1>選休管理</h1>
+      <h1>${TAB === 'sch' ? '班表管理' : '選休管理'}</h1>
       <div class="mrow">
         <div class="msw"><button onclick="shiftMonth(-1)">‹</button>${MONTH.replace('-', ' 年 ').replace(/ 0?(\d+)$/, ' $1')} 月<button onclick="shiftMonth(1)">›</button></div>
-        <span class="pill" style="background:${st[0]}">${st[1]}</span>
+        ${TAB === 'sch' ? schPill() : `<span class="pill" style="background:${st[0]}">${st[1]}</span>`}
       </div>
     </div>
     <div class="wrap">
       <div class="page ${TAB === 'cal' ? 'on' : ''}">${pageCal()}</div>
       <div class="page ${TAB === 'req' ? 'on' : ''}">${pageReq()}</div>
       <div class="page ${TAB === 'emp' ? 'on' : ''}">${pageEmp()}</div>
+      <div class="page ${TAB === 'sch' ? 'on' : ''}">${TAB === 'sch' ? pageSch() : ''}</div>
       <div class="page ${TAB === 'set' ? 'on' : ''}">${pageSet()}</div>
     </div>
     <div class="tabs">
-      ${[['cal', '📅', '總覽'], ['req', '📝', '審核'], ['emp', '👥', '員工'], ['set', '⚙️', '設定']].map(([k, ic, nm]) =>
-        `<div class="tab ${TAB === k ? 'on' : ''}" onclick="TAB='${k}';render();scrollTo(0,0)"><span class="ic">${ic}</span>${nm}${k === 'req' && pending ? `<span class="badge">${pending}</span>` : ''}</div>`).join('')}
+      ${[['cal', '📅', '總覽'], ['req', '📝', '審核'], ['emp', '👥', '員工'], ['sch', '🗓', '班表'], ['set', '⚙️', '設定']].map(([k, ic, nm]) =>
+        `<div class="tab ${TAB === k ? 'on' : ''}" onclick="TAB='${k}';render();scrollTo(0,0);if(TAB==='sch')schEnsure()"><span class="ic">${ic}</span>${nm}${k === 'req' && pending ? `<span class="badge">${pending}</span>` : ''}</div>`).join('')}
     </div>`;
 }
 
@@ -419,6 +455,106 @@ function delHol(date, name) {
   openSheet(`<h3>刪除公休日？</h3><div class="sub" style="font-size:14px">${md(date)} ${name}<br>刪除後這天會恢復成一般營業日（使用原本的名額）。</div>
     <button class="b-no full" style="width:100%" onclick="act({action:'adminHoliday',op:'del',date:'${date}'},'已刪除')">確定刪除</button>
     <button class="b-ghost full" onclick="closeSheet()">取消</button>`);
+}
+
+/* ---- 班表（全部人＋規則檢查） ---- */
+const P_COLORS = { '陳芮葶':'#2F6BD8','黃雅惠':'#7A4FD0','翁筱柔':'#1E9E8B','劉靜':'#E0892B','蔡淑君':'#D2455B',
+  '呂亞蒨':'#C2408F','沈惠珊':'#4C9A2A','鄭允':'#8C6D3F','楊淑芬':'#3A9BC4','洪坤儀':'#E05A2B' };
+const P_SPARE = ['#5B6770','#B8860B','#2E8B57','#8B008B','#4682B4','#A0522D'];
+let SCH = {}, SCH_VIEW = 'cal', schBusy = false;
+
+function schSegs(t) { const o = [], re = /(\d{1,2}):(\d{2})\s*[-–~～]\s*(\d{1,2}):(\d{2})/g; let m;
+  while ((m = re.exec(t)) !== null) o.push([+m[1] + m[2] / 60, +m[3] + m[4] / 60]); return o; }
+const hm = x => `${String(Math.floor(x)).padStart(2, '0')}:${String(Math.round(x % 1 * 60)).padStart(2, '0')}`;
+
+async function schEnsure(force) {
+  if (schBusy || (!force && SCH[MONTH])) return;
+  schBusy = true; if (TAB === 'sch') loading(true);
+  try {
+    const res = await api({ action: 'adminSchedule' });
+    if (!res.ok) { toast(res.msg, true); return; }
+    const d = res.sched; let k = 0;
+    if (!d.missing) {
+      d.people.forEach(p => p.color = P_COLORS[p.name] || P_SPARE[k++ % P_SPARE.length]);
+      d.rows.forEach(r => { const [y, m, dd] = r.date.split('-').map(Number); r.wd = new Date(y, m - 1, dd).getDay(); r.d = dd; r.m = m;
+        r.cells.forEach(c => c.s = schSegs(c.t)); r.allHol = r.cells.every(c => c.t === '公休'); r.n = r.cells.filter(c => c.s.length).length; });
+      d.byDate = {}; d.issues.forEach(i => (d.byDate[i.date] = d.byDate[i.date] || []).push(i));
+    }
+    SCH[d.month] = d;
+  } catch (e) { toast('連線中斷，請再試一次', true); }
+  finally { schBusy = false; loading(false); if (TAB === 'sch') render(); }
+}
+function schPill() {
+  const d = SCH[MONTH];
+  if (!d || d.missing) return '';
+  const n = Object.keys(d.byDate).length;
+  return `<span class="pill" style="background:${n ? '#C0392B' : '#3BA066'}">${n ? `⚠ ${n} 天不符規則` : '✓ 全部符合規則'}</span>`;
+}
+function pageSch() {
+  const d = SCH[MONTH];
+  if (!d) { schEnsure(); return '<div class="empty">載入中…</div>'; }
+  if (d.missing) return `<div class="card empty">還沒有 ${+MONTH.slice(5)} 月的班表<br><span style="font-size:12.5px">試算表分頁名稱要是「${MONTH}班表」</span></div>`;
+  const nIss = d.issues.length, nDays = Object.keys(d.byDate).length, work = d.rows.filter(r => r.n).length;
+  const seg = `<div class="sseg">${[['cal','月曆'],['tbl','班表'],['chk','檢查' + (nDays ? `（${nDays}）` : '')]].map(([k, t]) =>
+    `<span class="${SCH_VIEW === k ? 'on' : ''}" onclick="SCH_VIEW='${k}';render()">${t}</span>`).join('')}</div>`;
+  const stats = `<div class="stats"><div class="stat"><b>${work}</b><span>營業天數</span></div>
+    <div class="stat ${nDays ? 'r' : ''}"><b>${nDays}</b><span>不符規則天數</span></div>
+    <div class="stat ${nIss ? 'r' : ''}"><b>${nIss}</b><span>不符項目</span></div></div>`;
+  const body = SCH_VIEW === 'tbl' ? schTable(d) : SCH_VIEW === 'chk' ? schCheck(d) : schCal(d);
+  return stats + seg + body + `<button class="b-ghost full" style="width:100%" onclick="schEnsure(true)">🔄 重新讀取試算表</button>
+    <div class="hint" style="margin-top:8px">要改班表請直接改試算表的「${MONTH}班表」分頁，改完按重新讀取</div>`;
+}
+function schCal(d) {
+  const [y, m] = MONTH.split('-').map(Number);
+  const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+  const by = {}; d.rows.forEach(r => by[r.date] = r);
+  let h = WD.map(w => `<div class="wd">${w}</div>`).join('');
+  for (let i = 0; i < first; i++) h += '<div></div>';
+  for (let dd = 1; dd <= days; dd++) {
+    const ds = `${MONTH}-${String(dd).padStart(2, '0')}`, r = by[ds];
+    const cls = (!r || !r.n) ? 'sd shol' : 'sd' + (d.byDate[ds] ? ' bad' : '') + (r.wd === 0 ? ' sun' : '');
+    const t = ds === d.today ? ' today' : '';
+    if (!r || !r.n) { h += `<div class="${cls}${t}"><div class="n">${dd}</div>${r && r.allHol ? '公休' : '—'}</div>`; continue; }
+    h += `<div class="${cls}${t}" onclick="schDay('${ds}')"><div class="n">${dd}</div><div class="c">👥 ${r.n}</div>${d.byDate[ds] ? `<div style="color:var(--warn)">⚠ ${d.byDate[ds].length}</div>` : ''}</div>`;
+  }
+  return `<div class="card"><div class="grid">${h}</div>
+    <div class="legend"><span><i style="background:#fff;border:1.5px solid var(--line)"></i>上班人數</span><span><i style="background:var(--warn-soft)"></i>不符規則</span><span><i style="background:#F0F2F1"></i>公休</span></div></div>
+    <div class="hint">點日期：看當天每個人的時段和不符的規則</div>`;
+}
+function schDay(ds) {
+  const d = SCH[MONTH], r = d.rows.find(x => x.date === ds);
+  const T0 = 9, T1 = 20, pct = t => (t - T0) / (T1 - T0) * 100;
+  const idx = d.people.map((_, i) => i).filter(i => r.cells[i].s.length).sort((a, b) => r.cells[a].s[0][0] - r.cells[b].s[0][0]);
+  const ticks = Array.from({ length: T1 - T0 + 1 }, (_, k) => `<span style="left:${pct(T0 + k)}%">${T0 + k}</span>`).join('');
+  const rows = idx.map(i => { const p = d.people[i];
+    return `<div class="tr"><div class="nm" style="color:${p.color}">${esc(p.name)}</div><div class="track">${r.cells[i].s.map(([a, b]) =>
+      `<div class="bar" style="left:${pct(a)}%;width:${pct(b) - pct(a)}%;background:${p.color}">${hm(a)}${b - a >= 3 ? '–' + hm(b) : ''}</div>`).join('')}</div></div>`; }).join('');
+  const cnt = []; for (let t = T0; t < T1; t += .25) cnt.push(r.cells.filter(c => c.s.some(([a, b]) => a <= t && t < b)).length);
+  const off = d.people.filter((p, i) => r.cells[i].t === '排休').map(p => p.name);
+  const iss = d.byDate[ds] || [];
+  openSheet(`<h3>${md(ds)}</h3><div style="font-size:13px;color:var(--mute)">上班 ${r.n} 人${off.length ? `・排休：${esc(off.join('、'))}` : ''}</div>
+    ${iss.length ? `<div class="iss">${iss.map(i => `<b>⚠ ${esc(i.rule)}</b><br>${esc(i.msg)}`).join('<br>')}</div>` : '<div class="okbox" style="padding:10px 0">✓ 符合所有規則</div>'}
+    <div class="tl"><div class="ticks">${ticks}</div>${rows}<div class="hb">${cnt.map(n => `<i style="opacity:${Math.min(1, .1 + .22 * n)}"></i>`).join('')}</div></div>
+    <button class="b-ghost full" style="width:100%;margin-top:14px" onclick="closeSheet()">關閉</button>`);
+}
+function schTable(d) {
+  const bg = r => (r.wd === 6 || r.allHol) ? '#EAD1DC' : r.wd === 0 ? '#D9D2E9' : '#fff';
+  const head = d.people.map(p => `<th style="background:${p.role === '正職' ? '#CFE2F3' : '#D9EAD3'}">${esc(p.name)}<br><small>(${esc(p.role)})</small></th>`).join('');
+  const cell = c => { if (!c.t) return ''; const col = c.c || (c.t === '公休' ? '#FF9900' : c.t === '排休' ? '#E00000' : '');
+    const t = esc(c.t).replace(/\s*\/\s*/g, '<br>'); return col ? `<span style="color:${col}">${t}</span>` : t; };
+  const rows = d.rows.map(r => `<tr style="background:${bg(r)}"><td class="dc ${d.byDate[r.date] ? 'bad' : ''}" style="background:${bg(r)}" ${r.n ? `onclick="schDay('${r.date}')"` : ''}>${d.byDate[r.date] ? '⚠ ' : ''}${r.m}/${String(r.d).padStart(2, '0')} ${WD[r.wd]}</td>${r.cells.map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('');
+  return `<div class="swrap"><table class="st"><thead><tr><th class="dc">日期</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="hint" style="margin-top:6px">⚠ 紅字日期＝不符規則，點日期看詳情</div>`;
+}
+function schCheck(d) {
+  const dates = Object.keys(d.byDate).sort();
+  if (!dates.length) return `<div class="card okbox">✓ ${+MONTH.slice(5)} 月全部符合規則 🎉</div>`;
+  const per = {}; d.issues.forEach(i => per[i.rule] = (per[i.rule] || new Set()).add(i.date));
+  return `<div class="card"><div style="font-weight:700;margin-bottom:6px">各規則不符天數</div>
+    ${d.rules.map(n => `<div class="r1" style="padding:8px 0;font-size:14px"><span>${esc(n)}</span><span style="color:${per[n] ? 'var(--warn)' : 'var(--brand)'};font-weight:700">${per[n] ? `⚠ ${per[n].size} 天` : '✓'}</span></div>`).join('')}</div>
+    <div class="card ilist">${dates.map(ds => `<div class="grp" onclick="schDay('${ds}')"><div class="d">${md(ds)}</div>
+      ${d.byDate[ds].map(i => `<div class="m">・${esc(i.rule)}：${esc(i.msg)}</div>`).join('')}</div>`).join('')}</div>
+    <div class="hint">規則在試算表「⚙️ 規則設定」分頁修改</div>`;
 }
 
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !busy && !$('mask').classList.contains('show')) load(); });
