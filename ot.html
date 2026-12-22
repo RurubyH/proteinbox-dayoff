@@ -29,6 +29,7 @@
   select,input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
   select{background-image:linear-gradient(45deg,transparent 50%,#999 50%),linear-gradient(135deg,#999 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat}
   select:focus,input:focus{outline:none;border-color:var(--ot)}
+  input.bad{border-color:var(--warn);background:#FFF7F6}
   .pks{display:flex;flex-wrap:wrap;gap:6px}
   .pk{font:inherit;font-size:14px;border:1.5px solid #E2E4E8;border-radius:20px;padding:6px 12px;color:#777;background:#fff;cursor:pointer}
   .pk.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
@@ -213,11 +214,11 @@ function pageAdd() {
     ${segRows}
     <button class="addseg" onclick="addSeg()">＋ 新增時段</button>
     <div class="tot">${err ? `<span style="color:var(--warn)">${err}</span>` : `每人共 ${dur(total)}`}</div>
-    <label class="lb">原因<small>選填</small></label>
-    <input type="text" maxlength="100" placeholder="例：月底盤點、團膳備料" value="${esc(F.reason)}" oninput="F.reason=this.value">
+    <label class="lb">原因<small style="color:var(--warn)">必填</small></label>
+    <input type="text" id="rs" maxlength="100" placeholder="例：備料、外送訂單多" value="${esc(F.reason)}" oninput="F.reason=this.value;this.classList.remove('bad')">
   </div>
   <button class="main" ${!n || err ? 'disabled' : ''} onclick="submit()">${!n ? '請先選擇加班的同仁' : `送出 ${cnt} 筆加班紀錄${F.segs.length > 1 ? `（${n} 人 × ${F.segs.length} 段）` : ''}`}</button>
-  <div class="note">一人一段一筆，送出後會顯示在每個人的班表上<br>登記錯了可以到「紀錄」刪除自己填的那筆</div>`;
+  <div class="note">* 注意：若紀錄有誤，只能請填寫人修改。</div>`;
 }
 function pick(n) { F.names = F.names.includes(n) ? F.names.filter(x => x !== n) : F.names.concat(n); render(); }
 function addCustom() {
@@ -238,6 +239,7 @@ function addSeg() {
 }
 
 function submit() {
+  if (!String(F.reason || '').trim()) { const el = $('rs'); el.classList.add('bad'); el.focus(); return toast('請填寫加班原因', true); }
   const sh = (S.shifts || {})[F.date] || {};
   const off = F.names.filter(n => !sh[n]);
   const newbie = F.customs.length ? `<br>「${esc(F.customs.join('、'))}」不在員工名單上，記得之後把他加進員工名單。` : '';
