@@ -150,6 +150,29 @@
   @keyframes sp{to{transform:rotate(360deg)}}
   .empty{text-align:center;color:var(--mute);font-size:14px;padding:18px 0}
   .full-msg{text-align:center;padding:80px 20px;color:var(--mute);line-height:1.8}
+  /* 工時 */
+  .h-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  h2.h-h{display:flex;justify-content:space-between;align-items:baseline}
+  h2.h-h small{font-weight:400;color:var(--mute);font-size:12px}
+  .h-ft{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .h-ft:last-child{border-bottom:none}
+  .h-s{font-size:12px;color:var(--mute);margin-top:2px}
+  .h-tot{font-size:24px;font-weight:700;white-space:nowrap}
+  .h-tot small{font-size:13px;color:var(--mute);margin-left:2px;font-weight:500}
+  .h-hd{display:flex;justify-content:space-between;align-items:center}
+  .h-hd b{font-size:16px}
+  .h-warn{display:inline-block;margin-top:8px;font-size:12px;background:var(--warn-soft);color:var(--warn);padding:3px 9px;border-radius:8px}
+  .h-br{margin-top:12px}
+  .h-bl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .h-bd{font-size:11.5px;padding:2px 8px;border-radius:20px;background:#EEF1EF;color:var(--mute)}
+  .h-bd.on{background:var(--gold-soft);color:#A0650C;font-weight:700}
+  .h-track{position:relative;height:12px;background:#EEF1EF;border-radius:6px;margin-bottom:16px}
+  .h-fill{height:100%;border-radius:6px;background:var(--brand)}
+  .h-fill.p{background:#4A6FA5}
+  .h-mk{position:absolute;top:-3px;width:2px;height:18px;background:var(--ink);opacity:.55}
+  .h-mk span{position:absolute;top:19px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mute);white-space:nowrap}
+  .h-tip{font-size:12px;color:var(--mute)}
+  .h-tip b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -215,7 +238,7 @@ function shiftMonth(n) {
   const [y, m] = MONTH.split('-').map(Number);
   const d = new Date(y, m - 1 + n, 1);
   MONTH = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  load(true).then(() => { if (TAB === 'sch') { schEnsure(); if (SCH_VIEW === 'ot') otEnsure(); } });
+  load(true).then(() => { if (TAB === 'hrs') schEnsure(); if (TAB === 'sch') { schEnsure(); if (SCH_VIEW === 'ot') otEnsure(); } });
 }
 
 /* ================= 畫面 ================= */
@@ -226,10 +249,10 @@ function render() {
   $('root').innerHTML = `
     <div class="top">
       <div class="t">蛋白盒子-南崁店</div>
-      <h1>${TAB === 'sch' ? '班表管理' : '選休管理'}</h1>
+      <h1>${TAB === 'sch' ? '班表管理' : TAB === 'hrs' ? '工時統計' : '選休管理'}</h1>
       <div class="mrow">
         <div class="msw"><button onclick="shiftMonth(-1)">‹</button>${MONTH.replace('-', ' 年 ').replace(/ 0?(\d+)$/, ' $1')} 月<button onclick="shiftMonth(1)">›</button></div>
-        ${TAB === 'sch' ? schPill() : `<span class="pill" style="background:${st[0]}">${st[1]}</span>`}
+        ${TAB === 'sch' ? schPill() : TAB === 'hrs' ? '' : `<span class="pill" style="background:${st[0]}">${st[1]}</span>`}
       </div>
     </div>
     <div class="wrap">
@@ -237,11 +260,12 @@ function render() {
       <div class="page ${TAB === 'req' ? 'on' : ''}">${pageReq()}</div>
       <div class="page ${TAB === 'emp' ? 'on' : ''}">${pageEmp()}</div>
       <div class="page ${TAB === 'sch' ? 'on' : ''}">${TAB === 'sch' ? pageSch() : ''}</div>
+      <div class="page ${TAB === 'hrs' ? 'on' : ''}">${TAB === 'hrs' ? pageHrs() : ''}</div>
       <div class="page ${TAB === 'set' ? 'on' : ''}">${pageSet()}</div>
     </div>
     <div class="tabs">
-      ${[['cal', '📅', '總覽'], ['req', '📝', '審核'], ['emp', '👥', '員工'], ['sch', '🗓', '班表'], ['set', '⚙️', '設定']].map(([k, ic, nm]) =>
-        `<div class="tab ${TAB === k ? 'on' : ''}" onclick="TAB='${k}';render();scrollTo(0,0);if(TAB==='sch')schEnsure()"><span class="ic">${ic}</span>${nm}${k === 'req' && pending ? `<span class="badge">${pending}</span>` : ''}</div>`).join('')}
+      ${[['cal', '📅', '總覽'], ['req', '📝', '審核'], ['emp', '👥', '員工'], ['sch', '🗓', '班表'], ['hrs', '⏱️', '工時'], ['set', '⚙️', '設定']].map(([k, ic, nm]) =>
+        `<div class="tab ${TAB === k ? 'on' : ''}" onclick="TAB='${k}';render();scrollTo(0,0);if(TAB==='sch'||TAB==='hrs')schEnsure()"><span class="ic">${ic}</span>${nm}${k === 'req' && pending ? `<span class="badge">${pending}</span>` : ''}</div>`).join('')}
     </div>`;
 }
 
@@ -373,7 +397,7 @@ function pageEmp() {
   const rows = S.staff.map((e, i) => `
     <div class="emp ${e.active ? '' : 'dis'}">
       <div class="av">${esc(e.name[0])}</div>
-      <div class="info" onclick="empPanel(${i})"><b>${esc(e.name)}</b><div class="s">${esc(e.role)}・已休 ${e.used}/${e.quota} 天${e.active ? '' : '・已停用'}</div></div>
+      <div class="info" onclick="empPanel(${i})"><b>${esc(e.nick || e.name)}</b>${e.nick ? `<span class="chip">${esc(e.name)}</span>` : ''}<div class="s">${esc(e.role)}・已休 ${e.used}/${e.quota} 天${e.active ? '' : '・已停用'}</div></div>
       ${e.active && e.link ? `<button class="lk" onclick="copyLink(${i})">複製連結</button>` : ''}
       <div class="tog ${e.active ? '' : 'offt'}" onclick="toggleEmp(${i})"></div>
     </div>`).join('');
@@ -384,12 +408,13 @@ function pageEmp() {
 let EMP = null;
 function empPanel(i) {
   const e = i >= 0 ? S.staff[i] : null;
-  EMP = e ? { row: e.row, name: e.name, role: e.role, quota: e.quota, active: e.active } : { row: 0, name: '', role: '早班', quota: 4, active: true };
+  EMP = e ? { row: e.row, name: e.name, nick: e.nick || '', role: e.role, quota: e.quota, active: e.active } : { row: 0, name: '', nick: '', role: '早班', quota: 4, active: true };
   drawEmp();
 }
 function drawEmp() {
   openSheet(`<h3>${EMP.row ? '編輯員工' : '新增員工'}</h3>
-    <label class="f">姓名</label><input type="text" id="en" value="${esc(EMP.name)}" oninput="EMP.name=this.value">
+    <label class="f">姓名（本名，要和班表上的名字一致）</label><input type="text" id="en" value="${esc(EMP.name)}" oninput="EMP.name=this.value">
+    <label class="f">暱稱（同事的介面會顯示這個，可留空）</label><input type="text" id="enk" maxlength="12" value="${esc(EMP.nick)}" placeholder="例：小柔" oninput="EMP.nick=this.value">
     <label class="f">職稱</label>
     <div class="seg">${ROLES.map(r => `<span class="${EMP.role === r ? 'on' : ''}" onclick="EMP.role='${r}';drawEmp()">${r}</span>`).join('')}</div>
     <div class="r1" style="margin-top:6px"><span>當月可休天數</span>${stepper('EMP.quota', EMP.quota, 'drawEmp()')}</div>
@@ -478,7 +503,7 @@ const hm = x => `${String(Math.floor(x)).padStart(2, '0')}:${String(Math.round(x
 
 async function schEnsure(force) {
   if (schBusy || (!force && SCH[MONTH])) return;
-  schBusy = true; if (TAB === 'sch') loading(true);
+  schBusy = true; if (TAB === 'sch' || TAB === 'hrs') loading(true);
   try {
     const res = await api({ action: 'adminSchedule' });
     if (!res.ok) { toast(res.msg, true); return; }
@@ -491,7 +516,7 @@ async function schEnsure(force) {
     }
     SCH[d.month] = d;
   } catch (e) { toast('連線中斷，請再試一次', true); }
-  finally { schBusy = false; loading(false); if (TAB === 'sch') render(); }
+  finally { schBusy = false; loading(false); if (TAB === 'sch' || TAB === 'hrs') render(); }
 }
 function schPill() {
   if (SCH_VIEW === 'ot') { const o = OTA[MONTH]; if (!o) return ''; const m = o.recs.reduce((s, r) => s + r.min, 0); return `<span class="pill" style="background:#F08A24">加班共 ${otDur(m)}</span>`; }
@@ -514,6 +539,60 @@ function pageSch() {
   return stats + seg + body + `<button class="b-ghost full" style="width:100%" onclick="schEnsure(true)">🔄 重新讀取試算表</button>
     <div class="hint" style="margin-top:8px">要改班表請直接改試算表的「${MONTH}班表」分頁，改完按重新讀取</div>`;
 }
+/* ---- 工時統計（平衡大家的時數） ---- */
+const HRS_SPLIT = 15;                                        // 15:00 前開始的時段算早班，之後算晚班
+const HRS_TIERS = { '早': [[80, 5], [100, 10]], '晚': [[50, 5], [70, 10]] };   // 兼職時數加給：[門檻小時, 時薪加給]
+const HRS_MIN_DAYS = 16, HRS_EXEMPT = ['楊淑芬', '鄭允'];      // 兼職每月最少上班天數，以及不受限制的人
+const HRS_FT_OFF = 8;                                         // 正職月休天數（排休＋公休）
+const hh = x => String(Math.round(x * 100) / 100);
+function hrsCalc(d) {
+  return d.people.map((p, i) => {
+    let am = 0, pm = 0, days = 0, off = 0, hol = 0;
+    d.rows.forEach(r => {
+      const c = r.cells[i]; if (!c) return;
+      const t = String(c.t || '').trim();
+      if (t === '公休') { hol++; return; }
+      if (t === '排休') { off++; return; }
+      if (c.s.length) { days++; c.s.forEach(([a, b]) => { if (a < HRS_SPLIT) am += b - a; else pm += b - a; }); }
+    });
+    const st = S.staff.find(x => x.name === p.name);
+    const role = (st && st.role) || String(p.role || '').replace(/早\s*\/\s*晚班/, '早晚班');
+    return { name: p.name, nick: (st && st.nick) || '', role, am, pm, days, off, hol };
+  });
+}
+function hrsBar(kind, h) {
+  const t = HRS_TIERS[kind], mx = Math.max(t[t.length - 1][0] * 1.15, h * 1.05);
+  const got = t.filter(([th]) => h >= th), nxt = t.find(([th]) => h < th);
+  return `<div class="h-br"><div class="h-bl"><span>${kind}班 <b>${hh(h)}h</b></span>${got.length ? `<span class="h-bd on">+${got[got.length - 1][1]} 元</span>` : '<span class="h-bd">未達加給</span>'}</div>
+    <div class="h-track"><div class="h-fill ${kind === '晚' ? 'p' : ''}" style="width:${Math.min(100, h / mx * 100)}%"></div>
+    ${t.map(([th]) => `<i class="h-mk" style="left:${th / mx * 100}%"><span>${th}h</span></i>`).join('')}</div>
+    <div class="h-tip">${nxt ? `再 <b>${hh(nxt[0] - h)}h</b> 到 +${nxt[1]} 元` : '已達最高級距'}</div></div>`;
+}
+function pageHrs() {
+  const d = SCH[MONTH];
+  if (!d) { schEnsure(); return '<div class="empty">載入中…</div>'; }
+  if (d.missing) return `<div class="card empty">還沒有 ${+MONTH.slice(5)} 月的班表<br><span style="font-size:12.5px">試算表分頁名稱要是「${MONTH}班表」</span></div>`;
+  const all = hrsCalc(d).filter(x => x.days || x.off);
+  const ft = all.filter(x => x.role === '正職'), pt = all.filter(x => x.role !== '正職').sort((a, b) => (b.am + b.pm) - (a.am + a.pm));
+  const short = pt.filter(x => !HRS_EXEMPT.includes(x.name) && x.days < HRS_MIN_DAYS);
+  const avg = pt.length ? pt.reduce((s, x) => s + x.am + x.pm, 0) / pt.length : 0;
+  const ftHtml = ft.map(x => { const o = x.off + x.hol;
+    return `<div class="h-ft"><div><b>${esc(x.nick || x.name)}</b>${x.nick ? `<span class="chip">${esc(x.name)}</span>` : ''}<div class="h-s">上班 ${x.days} 天・休 ${o} 天（排休 ${x.off}＋公休 ${x.hol}）${o === HRS_FT_OFF ? ' ✓' : ` ⚠️ 應休 ${HRS_FT_OFF} 天`}</div></div><div class="h-tot">${hh(x.am + x.pm)}<small>h</small></div></div>`; }).join('');
+  const ptHtml = pt.map(x => {
+    const kinds = x.role === '早班' ? ['早'] : x.role === '晚班' ? ['晚'] : ['早', '晚'];
+    const ex = HRS_EXEMPT.includes(x.name);
+    return `<div class="card"><div class="h-hd"><div><b>${esc(x.nick || x.name)}</b><span class="chip">${x.nick ? esc(x.name) + '・' : ''}${esc(x.role)}</span></div><div class="h-tot">${hh(x.am + x.pm)}<small>h</small></div></div>
+      <div class="h-s">上班 ${x.days} 天${ex ? '（不受 ' + HRS_MIN_DAYS + ' 天限制）' : ''}・排休 ${x.off} 天</div>
+      ${!ex && x.days < HRS_MIN_DAYS ? `<span class="h-warn">⚠️ 上班 ${x.days} 天，未滿 ${HRS_MIN_DAYS} 天</span>` : ''}
+      ${kinds.map(k => hrsBar(k, k === '早' ? x.am : x.pm)).join('')}</div>`; }).join('');
+  return `<div class="h-sum"><div class="stat"><b>${hh(Math.round(avg * 10) / 10)}h</b><span>兼職平均時數</span></div>
+      <div class="stat ${short.length ? 'r' : ''}"><b>${short.length} 人</b><span>未滿 ${HRS_MIN_DAYS} 天</span></div></div>
+    ${ft.length ? `<h2 class="h-h">正職 <small>月休 ${HRS_FT_OFF} 天（含公休）</small></h2><div class="card">${ftHtml}</div>` : ''}
+    ${pt.length ? `<h2 class="h-h">兼職 <small>依總時數排序</small></h2>${ptHtml}` : ''}
+    <button class="b-ghost full" style="width:100%" onclick="schEnsure(true)">🔄 重新讀取試算表</button>
+    <div class="hint" style="margin-top:8px">時數依「${MONTH}班表」計算（排定時數，不含加班）<br>${HRS_SPLIT}:00 前開始的時段算早班，之後算晚班</div>`;
+}
+
 /* ---- 加班統計（算薪水用） ---- */
 let OTA = {}, otBusy = false;
 const otDur = m => m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分`;

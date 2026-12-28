@@ -178,7 +178,7 @@ function segs(t) {
 }
 function prep(res) {
   let k = 0;
-  res.people.forEach(p => p.color = COLORS[p.name] || SPARE[k++ % SPARE.length]);
+  res.people.forEach(p => p.color = COLORS[p.key || p.name] || SPARE[k++ % SPARE.length]);
   res.rows.forEach(r => {
     const [y, m, d] = r.date.split('-').map(Number);
     r.wd = new Date(y, m - 1, d).getDay(); r.m = m; r.d = d;

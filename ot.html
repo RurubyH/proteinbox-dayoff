@@ -146,7 +146,7 @@ async function load(month) {
 }
 function setState(res) {
   S = res; let k = 0;
-  S.staff.concat(S.recs.map(r => r.name)).forEach(n => { if (!colorOf[n]) colorOf[n] = COLORS[n] || SPARE[k++ % SPARE.length]; });
+  S.staff.concat(S.recs.map(r => r.name)).forEach(n => { if (!colorOf[n]) colorOf[n] = COLORS[(S.alias || {})[n] || n] || SPARE[k++ % SPARE.length]; });
   if (!F) resetForm();
   render();
 }
